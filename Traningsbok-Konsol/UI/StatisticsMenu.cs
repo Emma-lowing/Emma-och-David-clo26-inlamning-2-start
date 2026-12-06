@@ -50,8 +50,9 @@ public class StatisticsMenu
         foreach (TrainingTypeMinutes row in overview.MinutesPerType)
         {
             string goal = row.GoalMinutes is int goalMinutes
-                ? $" (veckomål {_formatter.FormatDuration(goalMinutes)})"
-                : "";
+                ? $" (veckomål {_formatter.FormatDuration(goalMinutes)}, {row.GoalPercentage:0.##} % uppnått)"
+                : " (inget veckomål)";
+
             Console.WriteLine($"  {row.TrainingTypeName}: {_formatter.FormatDuration(row.Minutes)}{goal}");
         }
     }

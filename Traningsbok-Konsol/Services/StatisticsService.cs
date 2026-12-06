@@ -36,19 +36,22 @@ public class StatisticsService : IStatisticsService
                 && w.Date <= end)
             .ToList();
 
-        var minutesPerType = workouts
-            .GroupBy(w => w.TrainingTypeId)
-            .Select(group => new TrainingTypeMinutes
+        var minutesPerType = _repository.GetAllTrainingTypes()
+            .Select(type => new TrainingTypeMinutes
             {
-                TrainingTypeName = _repository
-                    .GetTrainingType(group.Key)?.Name ?? "Okänd",
+                TrainingTypeName = type.Name,
 
-                Minutes = group.Sum(w => w.TimeInMinutes),
+                Minutes = workouts
+            .Where(w => w.TrainingTypeId == type.Id)
+            .Sum(w => w.TimeInMinutes),
 
                 GoalMinutes = _repository
-                    .GetWeeklyGoal(athleteId, group.Key)?.TargetMinutes
+            .GetWeeklyGoal(athleteId, type.Id)?.TargetMinutes
             })
+            .Where(row => row.Minutes > 0 || row.GoalMinutes.HasValue)
             .ToList();
+
+
 
         return new WeekOverview
         {

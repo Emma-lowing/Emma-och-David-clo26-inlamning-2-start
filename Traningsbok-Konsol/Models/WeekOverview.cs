@@ -21,4 +21,8 @@ public class TrainingTypeMinutes
     public string TrainingTypeName { get; set; } = "";
     public int Minutes { get; set; }
     public int? GoalMinutes { get; set; }
+
+    public double? GoalPercentage => GoalMinutes > 0
+    ? (double)Minutes / GoalMinutes.Value * 100
+    : null;
 }
