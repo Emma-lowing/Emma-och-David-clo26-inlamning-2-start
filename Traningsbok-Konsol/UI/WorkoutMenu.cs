@@ -13,18 +13,16 @@ public class WorkoutMenu
     private readonly AthleteSession _session;
     private readonly IWorkoutRepository _repository;
     private readonly ITrainingTypeService _trainingTypes;
-    private readonly IGoalNotifier _goals;
     private readonly IWorkoutFormatter _formatter;
 
+    public event Action<Workout>? WorkoutSaved;
     public WorkoutMenu(IWorkoutRepository repository,
      ITrainingTypeService trainingTypes,
-     IGoalNotifier goals,
      IWorkoutFormatter formatter,
      AthleteSession session)
     {
         _repository = repository;
         _trainingTypes = trainingTypes;
-        _goals = goals;
         _formatter = formatter;
         _session = session;
     }
@@ -81,10 +79,7 @@ public class WorkoutMenu
 
         Console.WriteLine($"Passet den {workout.Date:yyyy-MM-dd} är sparat.");
 
-        foreach (string message in _goals.CheckGoals(workout))
-        {
-            ConsoleInput.WriteWarning(message);
-        }
+        WorkoutSaved?.Invoke(workout);
     }
 
     public void AddExercise()
