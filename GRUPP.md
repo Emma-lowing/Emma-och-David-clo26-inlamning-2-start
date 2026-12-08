@@ -47,10 +47,10 @@ Ansvarsområdena beskriver huvudsakliga bidrag. Gemensamma filer har samordnats 
 
 Senast verifierade status den 8 december 2026, före de sista dokumentationskompletteringarna:
 
-- **Antal kort i Klart (Done):** 16
-- **Antal kort i Att göra (Backlog):** 4
-- **Antal kort i Pågår:** 4
-- **Antal kort i Testning:** 1
-- **Antal kort i Granskning:** 3
+- **Antal kort i Klart (Done):** 26
+- **Antal kort i Att göra (Backlog):** 2
+- **Antal kort i Pågår:** 0
+- **Antal kort i Testning:** 0
+- **Antal kort i Granskning:** 0
 
 Antalen ska uppdateras till den faktiska statusen när projektet lämnas in.
