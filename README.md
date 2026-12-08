@@ -672,6 +672,7 @@ arbetsfördelning, implementation, granskning och testning.
 | ChatGPT | Språkligt och strukturellt stöd | README, testlogg och projektdokumentation | Vi har använt AI för att snygga till våra texter och få förslag på formuleringar, rubriker, listor och struktur. |
 | ChatGPT | Kodförslag och förklaringar | Statistik, veckomål, Observer och extension methods | David har arbetat med kodförslagen, testat funktionerna och anpassat koden till projektet. |
 | OpenAI Codex | Sluttestning och felsökning | Hela applikationen | Vi har använt Codex för att testa programmets funktioner och hitta fel. Vi ansvarar för att granska testresultaten. |
+| ChatGPT | Dokumentationsstöd | README-filerna i Traningsbok-Konsol samt Models, Data, Services och UI | AI tog fram ersättningstexter utifrån projektets kod. Emma gick igenom och lade in texterna. |
 
 AI har fungerat som ett stöd i utvecklings- och lärandeprocessen,
 bland annat genom att förklara tekniska koncept, diskutera
