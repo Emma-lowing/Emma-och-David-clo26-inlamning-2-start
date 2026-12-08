@@ -1,5 +1,4 @@
-﻿
-using MongoDB.Driver;
+﻿using MongoDB.Driver;
 using Traningsbok.Models;
 using Traningsbok.Services;
 
@@ -17,8 +16,17 @@ public class MongoWorkoutRepository : IWorkoutRepository
     public MongoWorkoutRepository(string connectionString)
     {
         var mongoUrl = MongoUrl.Create(connectionString);
+        string? databaseName = mongoUrl.DatabaseName;
+
+        // Databasnamnet måste anges så att rätt databas används.
+        if (string.IsNullOrWhiteSpace(databaseName))
+        {
+            throw new ArgumentException(
+                "Databasnamn saknas i anslutningsinställningen.");
+        }
+
         var client = new MongoClient(mongoUrl);
-        var database = client.GetDatabase(mongoUrl.DatabaseName);
+        var database = client.GetDatabase(databaseName);
 
         _workouts = database.GetCollection<Workout>("workouts");
         _athletes = database.GetCollection<Athlete>("athletes");
