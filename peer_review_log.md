@@ -28,6 +28,8 @@
 | P8 | 2026-12-07 | Bugg | Emma | Träningstid över en timme visades enbart i minuter. | 65 minuter ska visas som 1 h 05 min. | Löst | FormatDuration kompletterades. |
 | P9 | 2026-12-08 | Bugg | Codex, vid kontroll på uppdrag av Emma | Programmet kraschade vid start när MongoDB inte kunde nås. | Ett svenskt meddelande ska visas och programmet ska avslutas kontrollerat. | Löst | Felhantering lades till runt skapandet av repositoryt i Program.cs och verifierades i commit 4aff7e1. |
 | P10 | 2026-12-08 | Bugg | Codex, vid kontroll på uppdrag av Emma | Programmet kraschade när databasnamnet saknades i anslutningsinställningen. | Felaktig inställning ska ge ett begripligt meddelande utan krasch. | Löst | Databasnamnet valideras i MongoWorkoutRepository och felet fångas i Program.cs. Verifierat i commit 4aff7e1. |
+| P11 | 2026-12-08 | Krångel | David | Merge-konflikt i WorkoutMenu.cs. | MongoDB och Observer ska fungera tillsammans. | Löst | Konflikten löstes och Observer behölls. Programmet byggdes utan fel. |
+| P12 | 2026-12-08 | Krångel | David | DB_CONNECTION saknades i user-secrets. | Programmet ska kunna ansluta till MongoDB. | Löst | Connectionstring med databasnamn lades till i user-secrets. |
 
 ---
 
@@ -165,6 +167,29 @@
 - **Verifierat resultat:** Ett svenskt meddelande om ogiltig databasinställning visades. Programmet avslutades normalt utan stacktrace.
 - **Status:** Löst.
 
+### P11: Merge-konflikt i WorkoutMenu
+
+- **Typ:** Krångel.
+- **Hittad av:** David.
+- **Datum:** 2026-12-08.
+- **Förväntat:** MongoDB och Observer ska fungera tillsammans.
+- **Faktiskt:** Konflikter uppstod när våra brancher skulle slås ihop.
+- **Orsak:** Vi hade båda arbetat i WorkoutMenu.cs.
+- **Åtgärd:** Konflikterna löstes och Observer behölls.
+- **Verifierad av:** David genom bygge och manuella tester.
+- **Status:** Löst.
+
+### P12: Saknad databasinställning
+
+- **Typ:** Krångel.
+- **Hittad av:** David.
+- **Datum:** 2026-12-08.
+- **Förväntat:** Programmet ska ansluta till MongoDB.
+- **Faktiskt:** DB_CONNECTION saknades i user-secrets.
+- **Åtgärd:** Connectionstring med rätt databasnamn lades till.
+- **Verifierad av:** David genom att starta programmet och kontrollera sparade träningspass.
+- **Status:** Löst.
+
 ---
 
 ## Genomförda funktionstester
@@ -191,6 +216,35 @@
 | Visning av träningspassets anteckning | Godkänt | Emma |
 | Formatering av vikt | Godkänt | Emma |
 | Formatering av tid | Godkänt | Emma |
+| Veckoöversikt med antal pass och total tid | Godkänt | David |
+| Beräkning av veckomål i procent | Godkänt | David |
+| Veckomål finns kvar efter omstart | Godkänt | David |
+| Målmeddelande vid 81 procent | Godkänt | David |
+| Målmeddelande vid 100 procent | Godkänt | David |
+| Målmeddelande upprepas inte efter omstart | Godkänt | David |
+| Nytt målmeddelande vid ny vecka | Godkänt | David |
+| Direkt passage av båda målgränserna | Godkänt | David |
+| Ogiltigt menyval | Godkänt | David |
+| Negativ vikt och träningstid | Godkänt | David |
+| Ogiltigt veckonummer | Godkänt | David |
+| Formatering av vikt och tid | Godkänt | David |
+
+### Davids manuella tester av veckomål
+
+Statistik och veckomål testades först med InMemory och sedan med MongoDB efter att våra brancher hade integrerats.
+
+Veckomålet för Bollsport sattes till 100 minuter.
+
+| Test | Förväntat resultat | Faktiskt resultat |
+|---|---|---|
+| Registrera 75 minuter | Inget målmeddelande | Godkänt |
+| Registrera ytterligare 6 minuter | Målmeddelande vid 81 procent | Godkänt |
+| Starta om programmet | Pass och veckomål finns kvar | Godkänt |
+| Registrera ytterligare 5 minuter | Inget upprepat målmeddelande | Godkänt |
+| Registrera ytterligare 14 minuter | Målmeddelande vid 100 procent | Godkänt |
+| Registrera ytterligare 10 minuter | Inget upprepat målmeddelande | Godkänt |
+| Registrera 85 minuter under en ny vecka | Nytt målmeddelande vid 85 procent | Godkänt |
+| Registrera 120 minuter under ytterligare en ny vecka | Endast målmeddelandet för 100 procent visas | Godkänt |
 
 ## Automatiserad verifiering efter integration – 2026-12-08
 
@@ -242,7 +296,7 @@ Build kördes också på commit 4aff7e1 med resultatet **0 fel och 0 varningar**
 
 ### Testernas omfattning och begränsningar
 
-- De automatiserade testerna kompletterar Emmas tidigare manuella tester.
+- De automatiserade testerna kompletterar Emmas och Davids tidigare manuella tester.
 - Den breda funktionskontrollen genomfördes på d90320e. Efter ändringarna i Program.cs och MongoWorkoutRepository kördes de sju riktade kontrollerna på 4aff7e1.
 - Docker var inte åtkomligt i Codex testmiljö. Därför användes en separat lokal MongoDB-process.
 - Gruppens gemensamma manuella slutgenomgång är inte verifierad i denna logg.
@@ -252,12 +306,12 @@ Build kördes också på commit 4aff7e1 med resultatet **0 fel och 0 varningar**
 
 ## Sammanfattning
 
-- Antal ärenden totalt: 10
-- Antal lösta: 10
+- Antal ärenden totalt: 12
+- Antal lösta: 12
 - Antal öppna: 0
 - Antal accepterade: 0
 
-Sammanfattningen gäller de registrerade ärendena P1–P10. Den innebär inte att den oberoende granskningen eller alla inlämningskrav är klara.
+Sammanfattningen gäller de registrerade ärendena P1–P12. Den innebär inte att den oberoende granskningen eller alla inlämningskrav är klara.
 
 ### Vad tog tid och vad skulle vi göra annorlunda nästa gång?
 
@@ -268,3 +322,9 @@ En betydande del av arbetet bestod av att konfigurera MongoDB, implementera perm
 Nästa gång skulle vi prioritera att testa databasanslutningen och integrationen mellan gruppmedlemmarnas kod tidigare.
 
 Vi skulle även dokumentera problem och lösningar direkt när de uppstår i testloggen i stället för att skriva det på olika ställen och sammanställa i efterhand.
+
+Vi skulle också slå ihop våra brancher oftare för att minska risken för merge-konflikter.
+
+### AI-stöd vid dokumentation
+
+Vi har använt ChatGPT för att strukturera testloggen, snygga till våra texter och få förslag på tabeller och listor. Innehållet utgår från våra genomförda tester och de problem vi har stött på under projektet.
