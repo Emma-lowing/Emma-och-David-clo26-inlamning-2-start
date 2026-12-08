@@ -11,7 +11,6 @@
 | Granskningen klar och godkänd av den granskade gruppen | Ej verifierat |
 
 **Regel:** En annan grupp måste granska det slutliga resultatet. Två grupper får inte granska varandra.
-
 ---
 
 ## Ärenden
@@ -299,8 +298,23 @@ Build kördes också på commit 4aff7e1 med resultatet **0 fel och 0 varningar**
 - De automatiserade testerna kompletterar Emmas och Davids tidigare manuella tester.
 - Den breda funktionskontrollen genomfördes på d90320e. Efter ändringarna i Program.cs och MongoWorkoutRepository kördes de sju riktade kontrollerna på 4aff7e1.
 - Docker var inte åtkomligt i Codex testmiljö. Därför användes en separat lokal MongoDB-process.
-- Gruppens gemensamma manuella slutgenomgång är inte verifierad i denna logg.
-- AI-kontrollen ersätter inte den oberoende granskningen av en annan grupp.
+- Gruppens gemensamma kodgenomgång redovisas nedan. En kodgenomgång är inte samma sak som en gemensam manuell sluttestning.
+- Läraren ska genomföra den externa granskningen eftersom ingen annan grupp kunde granska projektet. AI-kontrollen ersätter inte lärarens granskning.
+
+---
+
+## Gemensam kodgenomgång
+
+**Deltagare:** Emma Löwing och David Sundkvist  
+**Status:** Genomförd
+
+Vi har gått igenom projektets kod tillsammans. Koden använder ett repository för MongoDB, separata tjänster för statistik och veckomål samt konsolmenyer för inmatning och visning.
+
+Efter kodkontrollen kompletterades refactoring-loggen i README med GetTrainingTypeName. Metoden samlar den tidigare dubblerade uppslagningen av träningstypens namn.
+
+De upptäckta startfelen har rättats och verifierats: otillgänglig MongoDB och saknat databasnamn ger nu svenska meddelanden och kontrollerad avslutning.
+
+Genomgången kompletterar de manuella och automatiserade tester som redovisas i denna logg.
 
 ---
 
@@ -311,7 +325,7 @@ Build kördes också på commit 4aff7e1 med resultatet **0 fel och 0 varningar**
 - Antal öppna: 0
 - Antal accepterade: 0
 
-Sammanfattningen gäller de registrerade ärendena P1–P12. Den innebär inte att den oberoende granskningen eller alla inlämningskrav är klara.
+Sammanfattningen gäller de registrerade ärendena P1–P12. Lärarens granskning återstår och redovisas separat när den har genomförts.
 
 ### Vad tog tid och vad skulle vi göra annorlunda nästa gång?
 
