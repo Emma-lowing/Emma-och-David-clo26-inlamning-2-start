@@ -1,13 +1,13 @@
-
 using Traningsbok.Models;
 using Traningsbok.Services;
 
 namespace Traningsbok.UI;
 
 /// <summary>
-/// Menyval för pass, övningar och utövare. Klassen sköter bara inmatning och utskrift;
-/// all lagring går via IWorkoutRepository, meddelanden om veckomål via IGoalNotifier
-/// och formatering via IWorkoutFormatter.
+/// Menyval för pass, övningar och utövare.
+/// Lagring sker via IWorkoutRepository och formatering
+/// via IWorkoutFormatter. Händelsen WorkoutSaved används
+/// för automatiska målmeddelanden.
 /// </summary>
 public class WorkoutMenu
 {
@@ -17,10 +17,12 @@ public class WorkoutMenu
     private readonly IWorkoutFormatter _formatter;
 
     public event Action<Workout>? WorkoutSaved;
-    public WorkoutMenu(IWorkoutRepository repository,
-     ITrainingTypeService trainingTypes,
-     IWorkoutFormatter formatter,
-     AthleteSession session)
+
+    public WorkoutMenu(
+        IWorkoutRepository repository,
+        ITrainingTypeService trainingTypes,
+        IWorkoutFormatter formatter,
+        AthleteSession session)
     {
         _repository = repository;
         _trainingTypes = trainingTypes;
@@ -93,7 +95,6 @@ public class WorkoutMenu
             return;
         }
 
-        // Ogiltig vikt, till exempel "abc", ger ett meddelande och en ny fråga.
         // Ingen övning sparas förrän alla fält går att tolka.
         var exercise = new Exercise
         {
@@ -162,7 +163,7 @@ public class WorkoutMenu
             return;
         }
 
-        // Önskemål 5: bekräfta innan något tas bort.
+        // Bekräfta innan något tas bort.
         if (!ConsoleInput.Confirm($"Är du säker på att du vill ta bort passet den {workout.Date:yyyy-MM-dd}?"))
         {
             Console.WriteLine("Inget togs bort.");
@@ -208,7 +209,7 @@ public class WorkoutMenu
             ConsoleInput.WriteWarning("Passet finns inte för den aktiva utövaren.");
             return null;
         }
-
+        
         return workout;
     }
 }

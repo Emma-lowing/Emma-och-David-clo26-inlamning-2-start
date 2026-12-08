@@ -31,7 +31,7 @@ IWorkoutRepository repository = factory.Create(connectionString);
 var athleteSession = new AthleteSession();
 var athleteSelector = new AthleteSelector(repository, athleteSession);
 
-// De här fyra ska ni bygga. Tills dess visar menyn demodata eller "Inte implementerat ännu".
+// Skapar programmets tjänster och kopplar dem till repository.
 ITrainingTypeService trainingTypes = new TrainingTypeService(repository);
 IGoalNotifier goals = new GoalNotifier(repository);
 IStatisticsService statistics = new StatisticsService(repository);
