@@ -1,4 +1,3 @@
-
 # Träningsbok – Inlämning 2
 
 **Grupp:** Emma Löwing och David Sundkvist  
@@ -108,6 +107,10 @@ Applikationens meny omfattar:
 - Visa veckoöversikt.
 - Byta aktiv utövare.
 
+Programmet visar även automatiska målmeddelanden när en utövare uppnår 80 eller 100 procent av sitt veckomål.
+
+Veckomålen är återkommande och gäller per utövare och träningstyp.
+
 ## Menyflöde
 
 ```mermaid
@@ -177,6 +180,14 @@ Gemensamma funktioner återanvänds i stället för att samma logik skrivs på f
 
 Exempel är formatering av vikt och tid, validering av inmatning och hantering av veckans start och slut.
 
+### Dependency Injection
+
+Vi skickar in beroenden genom klassernas konstruktorer. Exempelvis tar StatisticsService och GoalNotifier emot IWorkoutRepository.
+
+Det gjorde att vi kunde utveckla och testa statistik och veckomål med InMemoryWorkoutRepository innan MongoDB var färdig.
+
+Program.cs ansvarar för att koppla ihop programmets olika delar.
+
 ## UML-diagram
 
 ```mermaid
@@ -240,6 +251,7 @@ classDiagram
         +string TrainingTypeName
         +int Minutes
         +int? GoalMinutes
+        +double? GoalPercentage
     }
 
     class ExerciseStats {
@@ -391,7 +403,7 @@ Nackdelen är att vi behöver egen kod för ID-generering och en extra collectio
 |---|---|---|---|
 | GoalNotification | Id | Läggs till | Identifierar registreringen. |
 | GoalNotification | WeeklyGoalId | Läggs till | Kopplar meddelandet till rätt mål. |
-| GoalNotification | Year | Läggs till | Skiljer samma veckonummer mellan olika år. |
+| GoalNotification | Year | Läggs till | Skiljer samma veckonummer mellan olika ISO-år. |
 | GoalNotification | Week | Läggs till | Anger vilken vecka meddelandet gäller. |
 | GoalNotification | ThresholdPercentage | Läggs till | Anger vilken målgräns meddelandet gäller. |
 
@@ -416,6 +428,7 @@ Dessa modeller används för presentation av statistik och behöver inte lagras 
 | TrainingTypeMinutes | TrainingTypeName | Används | Visar träningstypens namn. |
 | TrainingTypeMinutes | Minutes | Används | Visar träningstid för typen. |
 | TrainingTypeMinutes | GoalMinutes | Används | Visar eventuellt veckomål. |
+| TrainingTypeMinutes | GoalPercentage | Läggs till | Beräknar hur stor andel av veckomålet som har uppnåtts. |
 | ExerciseStats | ExerciseName | Används | Anger vilken övning statistiken gäller. |
 | ExerciseStats | MaxWeight | Används | Visar högsta registrerade vikt. |
 | ExerciseStats | TotalSets | Används | Visar totalt antal registrerade set. |
@@ -434,6 +447,7 @@ Exempeldata och testdata ska vara fiktiva. Verkliga personuppgifter ska inte pub
 |---|---|---|
 | Repository | MongoWorkoutRepository och IWorkoutRepository | Separerar datalagring från användargränssnitt och affärslogik. |
 | Factory | RepositoryFactory och IRepositoryFactory | Samlar skapandet av repositoryt på ett ställe. |
+| Observer | WorkoutMenu, WorkoutSaved, Program.cs och GoalNotifier | Kontrollerar automatiskt veckomål när ett träningspass sparas. |
 
 ### Repository
 
@@ -455,11 +469,37 @@ Factory separerar skapandet av repositoryt från användningen av det.
 
 Eftersom applikationen för närvarande endast använder en permanent databasimplementation är nyttan begränsad. Mönstret blir mer användbart om ytterligare databasimplementationer läggs till.
 
+### Observer
+
+Vi använder Observer för att automatiskt kontrollera veckomål när ett träningspass sparas.
+
+WorkoutMenu skickar eventet WorkoutSaved. I Program.cs prenumererar vi på eventet och anropar GoalNotifier.
+
+Vi valde detta i stället för att anropa GoalNotifier direkt från menyn för att minska beroendet mellan klasserna.
+
+Målmeddelanden sparas i databasen så att de inte upprepas under samma vecka, även efter omstart.
+
+Om båda målgränserna passeras samtidigt visas endast meddelandet för 100 procent.
+
 ### Mönster vi valt bort
 
 Builder används inte eftersom våra modeller är relativt enkla att skapa med konstruktorer och objektinitialisering.
 
 Strategy används inte för databasvalet eftersom programmet inte behöver växla mellan olika databasimplementationer under körning.
+
+## C#-tekniker
+
+| Teknik | Användning |
+|---|---|
+| LINQ | Filtrerar träningspass och beräknar statistik med bland annat Where, Sum och Max. |
+| ISOWeek | Hanterar veckonummer och årsskiften korrekt. |
+| Extension methods | Återanvänder veckoberäkningar och formatering av vikt och tid. |
+| Namngivna tuples | Samlar MaxWeight och TotalSets i GetExerciseStats. |
+| Pattern matching | Kontrollerar målgränserna 80 och 100 procent i GoalNotifier. |
+| TryParse och TryParseExact | Hanterar felaktig inmatning av tal och datum. |
+| Events | Används för Observer och automatiska målmeddelanden. |
+
+Vi använder dessa tekniker för att hålla koden enkel och undvika att skriva samma logik flera gånger.
 
 ## Refactoring-logg
 
@@ -530,31 +570,56 @@ public string FormatDuration(int minutes)
 
 ```csharp
 public string FormatWeight(decimal weight)
-{
-    return $"{weight:0.#} kg";
-}
+    => weight.ToWeightText();
 
 public string FormatDuration(int minutes)
-{
-    if (minutes < 60)
-    {
-        return $"{minutes} min";
-    }
-
-    int hours = minutes / 60;
-    int remainingMinutes = minutes % 60;
-
-    return $"{hours} h {remainingMinutes:D2} min";
-}
+    => minutes.ToTrainingTime();
 ```
 
 **Varför blev det bättre?**
 
 Vikt och tid presenteras enligt beställarens önskemål.
 
-Formatteringen återanvänds genom IWorkoutFormatter, vilket gör att olika delar av användargränssnittet kan använda samma regler.
+Formateringslogiken ligger i FormattingExtensions och återanvänds genom IWorkoutFormatter, vilket gör att olika delar av användargränssnittet kan använda samma regler.
+
+Vikt visas exempelvis som 62,5 kg och träningstid som 1 h 05 min.
 
 Förändringen är även en funktionell rättning eftersom utskrifterna förändras.
+
+### 4. Gemensam hämtning av träningstypens namn
+
+**Problem:** `ListWorkouts` och `ShowWorkout` i `WorkoutMenu` innehöll samma kod för att hämta träningstypens namn och hantera en saknad träningstyp.
+
+**Före, i båda metoderna:**
+
+```csharp
+string typeName = _repository
+    .GetTrainingType(workout.TrainingTypeId)?.Name
+    ?? "Okänd träningstyp";
+```
+
+**Efter, i båda metoderna:**
+
+```csharp
+string typeName = GetTrainingTypeName(workout.TrainingTypeId);
+```
+
+Uppslagningen finns nu i en gemensam metod:
+
+```csharp
+private string GetTrainingTypeName(int trainingTypeId)
+{
+    return _repository
+        .GetTrainingType(trainingTypeId)?.Name
+        ?? "Okänd träningstyp";
+}
+```
+
+**Varför blev det bättre?**
+
+Duplicerad kod ersattes med en gemensam metod enligt DRY-principen. Uppslagningen och reservtexten behöver nu bara ändras på ett ställe. Programmets beteende är oförändrat.
+
+**Spårbarhet:** Förändringen genomfördes i commit `d90320e`.
 
 ## Testning
 
@@ -573,8 +638,16 @@ Under utvecklingen har vi bland annat testat:
 - ID-generering efter borttagning.
 - Formatering av vikt och tid.
 - Visning av träningspassets längd, anteckning och utövare.
+- Veckoöversikt och övningsstatistik.
+- Beräkning av veckomål i procent.
+- Målmeddelanden vid 80 och 100 procent.
+- Att målmeddelanden inte upprepas efter omstart.
+- Att nya målmeddelanden visas under en ny vecka.
+- Att endast meddelandet för 100 procent visas om båda målgränserna passeras samtidigt.
 
+Vi testade först statistik och veckomål med InMemory och fortsatte sedan med MongoDB.
 
+Vi använder även AI som stöd vid sluttestningen för att hitta fel och kontrollera programmets funktioner. Testresultaten dokumenteras i peer_review_log.md.
 
 ## Granskning
 
@@ -582,7 +655,6 @@ Under utvecklingen har vi bland annat testat:
 - Testlogg: [peer_review_log.md](peer_review_log.md)
 - Gruppinformation: [GRUPP.md](GRUPP.md)
 - Inlämningskontroller: [GATES.md](GATES.md)
-
 
 ## AI-deklaration
 
@@ -594,10 +666,12 @@ arbetsfördelning, implementation, granskning och testning.
 
 | Verktyg | Vad användes det till | Filer och delar | Eget arbete och granskning |
 |---|---|---|---|
-| ChatGPT | Planering och strukturering | Projektplanering och Kanban | Vi har anpassat arbetsplanen, fördelat arbetsuppgifterna och prioriterat arbetet. |
+| ChatGPT | Planering och strukturering | Projektplanering, Trello och Kanban | AI har gett förslag på arbetskort, checklistor och arbetsfördelning. Vi har själva anpassat förslagen. |
 | ChatGPT | Teknisk vägledning och kodförslag | Databasimplementation, designmönster och användargränssnitt | Vi har valt tekniska lösningar, granskat kodförslag och integrerat dem i projektet. |
 | ChatGPT | Felsökning och testning | Databasanslutning, validering och funktionalitet | Vi har själva genomfört tester, identifierat problem och kontrollerat att lösningarna fungerar. |
-| ChatGPT | Språkligt och strukturellt stöd | Projektdokumentation | Dokumentationen har utgått från våra tekniska beslut, vår kod och våra genomförda tester vilka har antecknats under arbetets gång och sedan snyggats till med AI. |
+| ChatGPT | Språkligt och strukturellt stöd | README, testlogg och projektdokumentation | Vi har använt AI för att snygga till våra texter och få förslag på formuleringar, rubriker, listor och struktur. |
+| ChatGPT | Kodförslag och förklaringar | Statistik, veckomål, Observer och extension methods | David har arbetat med kodförslagen, testat funktionerna och anpassat koden till projektet. |
+| OpenAI Codex | Sluttestning och felsökning | Hela applikationen | Vi har använt Codex för att testa programmets funktioner och hitta fel. Vi ansvarar för att granska testresultaten. |
 
 AI har fungerat som ett stöd i utvecklings- och lärandeprocessen,
 bland annat genom att förklara tekniska koncept, diskutera
@@ -606,7 +680,6 @@ alternativa lösningar och ge konkreta kodförslag.
 Vi har själva tagit ställning till vilka lösningar som passar
 projektet och ansvarat för att koden fungerar och uppfyller
 beställarens krav.
-
 
 ## Tekniker
 
@@ -619,6 +692,11 @@ beställarens krav.
 - Microsoft.Extensions.Configuration.UserSecrets
 - LINQ
 - ISOWeek
+- Extension methods
+- Tuples
+- Pattern matching
+- Events
+- Dependency Injection
 - Git
 - GitHub
 - Trello
