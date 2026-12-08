@@ -586,6 +586,41 @@ Vikt visas exempelvis som 62,5 kg och träningstid som 1 h 05 min.
 
 Förändringen är även en funktionell rättning eftersom utskrifterna förändras.
 
+### 4. Gemensam hämtning av träningstypens namn
+
+**Problem:** `ListWorkouts` och `ShowWorkout` i `WorkoutMenu` innehöll samma kod för att hämta träningstypens namn och hantera en saknad träningstyp.
+
+**Före, i båda metoderna:**
+
+```csharp
+string typeName = _repository
+    .GetTrainingType(workout.TrainingTypeId)?.Name
+    ?? "Okänd träningstyp";
+```
+
+**Efter, i båda metoderna:**
+
+```csharp
+string typeName = GetTrainingTypeName(workout.TrainingTypeId);
+```
+
+Uppslagningen finns nu i en gemensam metod:
+
+```csharp
+private string GetTrainingTypeName(int trainingTypeId)
+{
+    return _repository
+        .GetTrainingType(trainingTypeId)?.Name
+        ?? "Okänd träningstyp";
+}
+```
+
+**Varför blev det bättre?**
+
+Duplicerad kod ersattes med en gemensam metod enligt DRY-principen. Uppslagningen och reservtexten behöver nu bara ändras på ett ställe. Programmets beteende är oförändrat.
+
+**Spårbarhet:** Förändringen genomfördes i commit `d90320e`.
+
 ## Testning
 
 Under utvecklingen har vi bland annat testat:
