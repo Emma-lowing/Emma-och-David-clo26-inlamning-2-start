@@ -3,8 +3,7 @@ using Traningsbok.Models;
 namespace Traningsbok.Services;
 
 /// <summary>
-/// Ska byggas av er. GetAll visar demodata så att sidan går att titta på.
-/// Övriga metoder kastar NotImplementedException, och menyn visar då "Inte implementerat ännu".
+/// Hanterar träningstyper och individuella veckomål.
 /// </summary>
 public class TrainingTypeService : ITrainingTypeService
 {
@@ -14,17 +13,81 @@ public class TrainingTypeService : ITrainingTypeService
     {
         _repository = repository;
     }
-    // DEMO: en fast lista som inte sparas någonstans. Ersätt med träningstyper från databasen.
-    // Standardlistan ska alltid finnas: Styrka, Kondition, Rörlighet, Bollsport och Övrigt.
-    // "Klättring" visar hur en egen träningstyp ser ut i listan.
+
     public List<TrainingType> GetAll()
-     => _repository.GetAllTrainingTypes();
+        => _repository.GetAllTrainingTypes();
 
-    // Tom träningstyp ska ge ett tydligt felmeddelande. Kasta ArgumentException, så visar menyn texten.
-    public void Add(string name) => throw new NotImplementedException();
+    public void Add(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            throw new ArgumentException("Träningstypens namn får inte vara tomt.");
+        }
 
-    public void Delete(int trainingTypeId) => throw new NotImplementedException();
+        name = name.Trim();
 
+        if (_repository.GetAllTrainingTypes()
+            .Any(t => string.Equals(t.Name, name,
+                StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new ArgumentException("Träningstypen finns redan.");
+        }
+
+        var trainingType = new TrainingType
+        {
+            Name = name,
+            IsProtected = false
+        };
+
+        _repository.AddTrainingType(trainingType);
+    }
+
+    public void Delete(int trainingTypeId)
+    {
+        TrainingType? trainingType = _repository.GetTrainingType(trainingTypeId);
+
+        if (trainingType is null)
+        {
+            throw new ArgumentException("Träningstypen finns inte.");
+        }
+
+        if (trainingType.IsProtected)
+        {
+            throw new ArgumentException("Den här träningstypen får inte tas bort.");
+        }
+
+        TrainingType? otherType = _repository.GetAllTrainingTypes()
+            .FirstOrDefault(t => t.Name == "Övrigt" && t.IsProtected);
+
+        if (otherType is null)
+        {
+            throw new InvalidOperationException("Träningstypen Övrigt saknas.");
+        }
+
+        // Flytta berörda träningspass till Övrigt.
+        var workouts = _repository.GetAllWorkouts()
+            .Where(w => w.TrainingTypeId == trainingTypeId)
+            .ToList();
+
+        foreach (Workout workout in workouts)
+        {
+            workout.TrainingTypeId = otherType.Id;
+            _repository.UpdateWorkout(workout);
+        }
+
+        // Ta bort tillhörande veckomål och målmeddelanden.
+        var goals = _repository.GetAllWeeklyGoals()
+            .Where(g => g.TrainingTypeId == trainingTypeId)
+            .ToList();
+
+        foreach (WeeklyGoal goal in goals)
+        {
+            _repository.DeleteGoalNotifications(goal.Id);
+            _repository.DeleteWeeklyGoal(goal.Id);
+        }
+
+        _repository.DeleteTrainingType(trainingTypeId);
+    }
 
     public void SetWeeklyGoal(int athleteId, int trainingTypeId, int minutes)
     {
@@ -52,5 +115,4 @@ public class TrainingTypeService : ITrainingTypeService
 
         _repository.SaveWeeklyGoal(goal);
     }
-
 }

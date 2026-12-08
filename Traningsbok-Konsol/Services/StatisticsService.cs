@@ -5,7 +5,8 @@ using Traningsbok.Models;
 namespace Traningsbok.Services;
 
 /// <summary>
-/// Ska byggas av er. Båda metoderna visar demodata så att sidorna går att titta på.
+/// Beräknar veckoöversikt och övningsstatistik
+/// utifrån utövarens registrerade träningspass.
 /// </summary>
 public class StatisticsService : IStatisticsService
 {
@@ -15,6 +16,7 @@ public class StatisticsService : IStatisticsService
     {
         _repository = repository;
     }
+
     // ISOWeek används för att hantera veckor och årsskiften korrekt.
     // Veckan räknas från måndag till söndag.
     public WeekOverview GetWeekOverview(int athleteId, int year, int weekNumber)

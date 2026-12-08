@@ -46,9 +46,7 @@ public class WorkoutMenu
 
         foreach (Workout workout in workouts)
         {
-            string typeName = _repository
-                .GetTrainingType(workout.TrainingTypeId)?.Name
-                ?? "Okänd träningstyp";
+            string typeName = GetTrainingTypeName(workout.TrainingTypeId);
 
             Console.WriteLine($"{workout.Id}. {workout.Date:yyyy-MM-dd} {typeName} ({workout.Exercises.Count} övningar)");
         }
@@ -120,9 +118,7 @@ public class WorkoutMenu
 
         Console.WriteLine();
 
-        string typeName = _repository
-            .GetTrainingType(workout.TrainingTypeId)?.Name
-            ?? "Okänd träningstyp";
+        string typeName = GetTrainingTypeName(workout.TrainingTypeId);
 
         Athlete? athlete = _repository.GetAthlete(workout.AthleteId);
 
@@ -146,6 +142,7 @@ public class WorkoutMenu
         if (workout.Exercises.Count == 0)
         {
             Console.WriteLine("  Inga övningar.");
+            return;
         }
 
         foreach (Exercise exercise in workout.Exercises)
@@ -196,6 +193,13 @@ public class WorkoutMenu
         Console.WriteLine($"Utövaren {athlete.FirstName} är tillagd.");
     }
 
+    private string GetTrainingTypeName(int trainingTypeId)
+    {
+        return _repository
+            .GetTrainingType(trainingTypeId)?.Name
+            ?? "Okänd träningstyp";
+    }
+
     private Workout? AskForWorkout()
     {
         ListWorkouts();
@@ -209,7 +213,7 @@ public class WorkoutMenu
             ConsoleInput.WriteWarning("Passet finns inte för den aktiva utövaren.");
             return null;
         }
-        
+
         return workout;
     }
 }
