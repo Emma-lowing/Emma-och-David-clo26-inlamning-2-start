@@ -24,9 +24,16 @@ public class StatisticsMenu
     public void ShowExerciseStats()
     {
         Console.WriteLine("\n=== Statistik för en övning ===");
+
         int athleteId = _session.RequireActiveAthlete();
         string name = ConsoleInput.ReadRequiredText("Övning");
         ExerciseStats stats = _statistics.GetExerciseStats(athleteId, name);
+
+        if (stats.TotalSets == 0)
+        {
+            ConsoleInput.WriteWarning("Ingen statistik hittades för övningen.");
+            return;
+        }
 
         Console.WriteLine();
         Console.WriteLine(stats.ExerciseName);

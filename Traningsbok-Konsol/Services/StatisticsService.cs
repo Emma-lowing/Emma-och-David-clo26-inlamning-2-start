@@ -63,10 +63,25 @@ public class StatisticsService : IStatisticsService
         };
     }
 
-    public ExerciseStats GetExerciseStats(int athleteId, string exerciseName) => new()
+    public ExerciseStats GetExerciseStats(int athleteId, string exerciseName)
     {
-        ExerciseName = exerciseName,
-        MaxWeight = 65m,
-        TotalSets = 7,
-    };
+        var exercises = _repository.GetAllWorkouts()
+            .Where(w => w.AthleteId == athleteId)
+            .SelectMany(w => w.Exercises)
+            .Where(e => string.Equals(e.Name, exerciseName,
+                StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        // Undviker exception när det saknas övningar.
+        (decimal MaxWeight, int TotalSets) result = exercises.Count == 0
+            ? (0m, 0)
+            : (exercises.Max(e => e.Weight), exercises.Sum(e => e.Sets));
+
+        return new ExerciseStats
+        {
+            ExerciseName = exerciseName,
+            MaxWeight = result.MaxWeight,
+            TotalSets = result.TotalSets
+        };
+    }
 }
