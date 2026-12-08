@@ -1,9 +1,8 @@
-using Microsoft.VisualBasic;
 
 namespace Traningsbok.Models;
 
 /// <summary>
-/// Ett träningspass. Minimal modell: bara det som README:n kräver.
+/// Ett träningspass med tillhörande övningar.
 /// </summary>
 public class Workout
 {
@@ -15,10 +14,4 @@ public class Workout
     public string? Note { get; set; }
     public int AthleteId { get; set; }
 
-
-
-    // Du behöver bygga ut detta mer.
-    // Beställningen kräver längd i minuter, en valfri anteckning och vilken utövare passet tillhör.
-    // Fundera också på om Type ska vara en koppling till TrainingType i stället för en text.
-    // När ni lägger till fälten: uppdatera även UI/WorkoutMenu.cs så att användaren kan fylla i dem.
 }

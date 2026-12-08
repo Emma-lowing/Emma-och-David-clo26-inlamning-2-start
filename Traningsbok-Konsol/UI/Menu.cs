@@ -2,7 +2,7 @@ namespace Traningsbok.UI;
 
 /// <summary>
 /// En återanvändbar konsolmeny. Varje val är en text och en metod som körs.
-/// Menyn fångar fel från metoderna, så att programmet aldrig kraschar på ett menyval.
+/// Menyn fångar fel för att kunna visa begripliga felmeddelanden.
 /// </summary>
 public class Menu
 {
@@ -59,21 +59,14 @@ public class Menu
             RunSafely(selected.Action);
         }
     }
-
     private static void RunSafely(Action action)
     {
         try
         {
             action();
         }
-        catch (NotImplementedException)
-        {
-            ConsoleInput.WriteWarning("Inte implementerat ännu. Den här funktionen ska ni bygga.");
-        }
         catch (ArgumentException ex)
         {
-            // Felaktig inmatning som upptäcks i era services: kasta ArgumentException med ett
-            // meddelande på svenska, så visas det här i stället för att programmet kraschar.
             ConsoleInput.WriteWarning(ex.Message);
         }
         catch (Exception ex)
@@ -81,4 +74,5 @@ public class Menu
             ConsoleInput.WriteWarning($"Något gick fel: {ex.Message}");
         }
     }
+
 }

@@ -32,7 +32,7 @@ public class TrainingTypeMenu
     {
         foreach (TrainingType trainingType in _trainingTypes.GetAll())
         {
-            // Du behöver bygga ut detta mer: visa veckomålet när TrainingType har det fältet.
+            
             Console.WriteLine($"{trainingType.Id}. {trainingType.Name}");
         }
     }
