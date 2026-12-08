@@ -2,6 +2,7 @@
 using System.Globalization;
 using System.Text;
 using Microsoft.Extensions.Configuration;
+using MongoDB.Driver;
 using Traningsbok.Services;
 using Traningsbok.UI;
 using Traningsbok.Data;
@@ -26,7 +27,41 @@ if (string.IsNullOrWhiteSpace(connectionString))
 
 // Factory ansvarar för att skapa vår repository.
 IRepositoryFactory factory = new RepositoryFactory();
-IWorkoutRepository repository = factory.Create(connectionString);
+IWorkoutRepository repository;
+
+// Anslutning och seedning måste lyckas innan menyerna startas.
+try
+{
+    repository = factory.Create(connectionString);
+}
+catch (ArgumentException)
+{
+    Console.WriteLine(
+        "Databasinställningen är ogiltig. Kontrollera att DB_CONNECTION " +
+        "i user-secrets innehåller en giltig anslutning och ett databasnamn.");
+    return;
+}
+catch (FormatException)
+{
+    Console.WriteLine(
+        "Databasinställningen har fel format. Kontrollera DB_CONNECTION " +
+        "i user-secrets.");
+    return;
+}
+catch (TimeoutException)
+{
+    Console.WriteLine(
+        "Kunde inte ansluta till databasen. Kontrollera att MongoDB " +
+        "är startad och att anslutningsinställningen är korrekt.");
+    return;
+}
+catch (MongoException)
+{
+    Console.WriteLine(
+        "Ett databasfel inträffade när programmet startades. " +
+        "Kontrollera databasanslutningen och försök igen.");
+    return;
+}
 
 var athleteSession = new AthleteSession();
 var athleteSelector = new AthleteSelector(repository, athleteSession);
