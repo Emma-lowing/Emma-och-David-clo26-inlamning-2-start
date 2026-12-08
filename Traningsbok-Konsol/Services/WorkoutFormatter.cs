@@ -1,26 +1,13 @@
+using Traningsbok.Extensions;
 
 namespace Traningsbok.Services;
 
 /// <summary>
-/// Formaterar vikt och träningstid för användargränssnittet.
+/// Formaterar vikt och träningstid på ett enhetligt sätt.
 /// </summary>
 public class WorkoutFormatter : IWorkoutFormatter
 {
-    public string FormatWeight(decimal weight)
-    {
-        return $"{weight:0.#} kg";
-    }
+    public string FormatWeight(decimal weight) => weight.ToWeightText();
 
-    public string FormatDuration(int minutes)
-    {
-        if (minutes < 60)
-        {
-            return $"{minutes} min";
-        }
-
-        int hours = minutes / 60;
-        int remainingMinutes = minutes % 60;
-
-        return $"{hours} h {remainingMinutes:D2} min";
-    }
+    public string FormatDuration(int minutes) => minutes.ToTrainingTime();
 }

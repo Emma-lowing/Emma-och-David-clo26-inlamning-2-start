@@ -31,14 +31,21 @@ IWorkoutRepository repository = factory.Create(connectionString);
 var athleteSession = new AthleteSession();
 var athleteSelector = new AthleteSelector(repository, athleteSession);
 
-// De här fyra ska ni bygga. Tills dess visar menyn demodata eller "Inte implementerat ännu".
+// Skapar programmets tjänster och kopplar dem till repository.
 ITrainingTypeService trainingTypes = new TrainingTypeService(repository);
 IGoalNotifier goals = new GoalNotifier(repository);
 IStatisticsService statistics = new StatisticsService(repository);
 IWorkoutFormatter formatter = new WorkoutFormatter();
 
-var workoutMenu = new WorkoutMenu(repository, trainingTypes, goals, formatter, athleteSession);
-
+var workoutMenu = new WorkoutMenu(repository, trainingTypes, formatter, athleteSession);
+// Målmeddelanden kontrolleras automatiskt när ett pass har sparats.
+workoutMenu.WorkoutSaved += workout =>
+{
+    foreach (string message in goals.CheckGoals(workout))
+    {
+        ConsoleInput.WriteWarning(message);
+    }
+};
 var trainingTypeMenu = new TrainingTypeMenu(trainingTypes, athleteSession);
 
 var statisticsMenu = new StatisticsMenu(statistics, formatter, athleteSession);

@@ -24,9 +24,16 @@ public class StatisticsMenu
     public void ShowExerciseStats()
     {
         Console.WriteLine("\n=== Statistik för en övning ===");
+
         int athleteId = _session.RequireActiveAthlete();
         string name = ConsoleInput.ReadRequiredText("Övning");
         ExerciseStats stats = _statistics.GetExerciseStats(athleteId, name);
+
+        if (stats.TotalSets == 0)
+        {
+            ConsoleInput.WriteWarning("Ingen statistik hittades för övningen.");
+            return;
+        }
 
         Console.WriteLine();
         Console.WriteLine(stats.ExerciseName);
@@ -50,8 +57,9 @@ public class StatisticsMenu
         foreach (TrainingTypeMinutes row in overview.MinutesPerType)
         {
             string goal = row.GoalMinutes is int goalMinutes
-                ? $" (veckomål {_formatter.FormatDuration(goalMinutes)})"
-                : "";
+                ? $" (veckomål {_formatter.FormatDuration(goalMinutes)}, {row.GoalPercentage:0.##} % uppnått)"
+                : " (inget veckomål)";
+
             Console.WriteLine($"  {row.TrainingTypeName}: {_formatter.FormatDuration(row.Minutes)}{goal}");
         }
     }

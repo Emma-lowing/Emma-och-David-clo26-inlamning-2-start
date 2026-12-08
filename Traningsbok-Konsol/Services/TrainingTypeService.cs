@@ -25,6 +25,32 @@ public class TrainingTypeService : ITrainingTypeService
 
     public void Delete(int trainingTypeId) => throw new NotImplementedException();
 
+
     public void SetWeeklyGoal(int athleteId, int trainingTypeId, int minutes)
-    => throw new NotImplementedException();
+    {
+        if (minutes < 1 || minutes > 10080)
+        {
+            throw new ArgumentException("Veckomålet måste vara mellan 1 och 10080 minuter.");
+        }
+
+        if (_repository.GetAthlete(athleteId) == null)
+        {
+            throw new ArgumentException("Utövaren finns inte.");
+        }
+
+        if (_repository.GetTrainingType(trainingTypeId) == null)
+        {
+            throw new ArgumentException("Träningstypen finns inte.");
+        }
+
+        var goal = new WeeklyGoal
+        {
+            AthleteId = athleteId,
+            TrainingTypeId = trainingTypeId,
+            TargetMinutes = minutes
+        };
+
+        _repository.SaveWeeklyGoal(goal);
+    }
+
 }
