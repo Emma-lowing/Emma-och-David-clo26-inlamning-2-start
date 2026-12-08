@@ -1,11 +1,21 @@
 # Data
 
-Här ligger databaskopplingen. Ni väljer databas själva, och motiverar valet i reflektionen.
+Här finns programmets MongoDB-koppling, repository, Factory och ID-räknare.
 
-Krav på all databaskod i den här uppgiften:
+| Del | Ansvar |
+|---|---|
+| MongoWorkoutRepository | Implementerar IWorkoutRepository och hanterar lagring och hämtning av data i MongoDB. |
+| RepositoryFactory | Implementerar IRepositoryFactory och skapar ett MongoWorkoutRepository. |
+| Counter | Lagrar räknarvärden för generering av heltals-ID. |
 
-- **Connectionstring** kommer från user-secrets, under nyckeln `DB_CONNECTION`. Den står aldrig i koden eller i repot.
-- **Vid första start** skapar programmet databasen och tabellerna/collections, och lägger in exempeldata (seed) om databasen är tom. Ingen manuell SQL eller migrering för att komma igång.
-- **ADO.NET** används inte.
+## Anslutning och första start
 
-`exempel_mongo_context.md` visar en MongoDB-koppling som exempel. Om ni väljer en annan databas bygger ni motsvarande klass själva.
+Program.cs läser DB_CONNECTION från user-secrets och skickar inställningen till RepositoryFactory.
+
+MongoWorkoutRepository hämtar databasnamnet från anslutningsinställningen. Databasnamnet måste finnas angivet.
+
+Vid första start mot en tom databas läggs fiktiva exempeldata och standardiserade träningstyper in automatiskt. Collections skapas när data skrivs. Befintliga data skrivs inte över av seedningen.
+
+## Lagring
+
+Utövare, träningspass, träningstyper, veckomål, målmeddelanden och ID-räknare lagras i separata collections. Övningar lagras inbäddade i respekt
