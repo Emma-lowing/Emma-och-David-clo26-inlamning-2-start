@@ -1,123 +1,181 @@
-# Inlämning 2: Grupparbete
 
-> Projektnamn: [ändra till ert projektnamn]
+# Träningsbok – Inlämning 2
 
----
+**Grupp:** Emma Löwing och David Sundkvist  
+**Gränssnitt:** Konsolapplikation  
+**Databas:** MongoDB
 
-## Börja här
+## Projektbeskrivning
 
-Det här repot innehåller tolv projektmallar: fyra projekt (Hushållsbudget, Träningsbok, Sportstatistik, Recept) i tre gränssnitt (konsol, MVC, Blazor). Ni använder **en**.
+Träningsbok är en konsolapplikation där användaren kan registrera träningspass, lägga till övningar och följa sin träningsutveckling.
 
-1. **Forka repot.** Klicka på **Fork** uppe till höger på repots GitHub-sida, och välj ert eget konto. **Reponamnet måste innehålla gruppens namn** (samma som i `GRUPP.md`), till exempel `grupp-kodkrigarna-clo26-inlamning-2-start`. Ändra namnet i fork-dialogen eller under **Settings** innan ni klonar.
-2. **Klona er fork** (inte originalrepot): `git clone https://github.com/<ert-användarnamn>/<repo-namn>.git`. Välj sedan ett projekt och ett gränssnitt, och radera de elva andra mapparna och deras rader i `Projekt.slnx`. Kör `dotnet build Projekt.slnx`. Finns det kvar rader för borttagna mappar går bygget sönder. Committa och pusha ändringarna till **er fork**.
-3. **Bjud in dina gruppkollegor och `marcusjobb`** som medarbetare: **Settings → Collaborators → Add people**.
-4. **Sätt upp en kanban** i Trello eller GitHub Projects. Bjud in `marcusjobb` så att läraren ser den.
-5. **Fyll i `GRUPP.md`**: gruppnamn, medlemmar, valt projekt, valt databas, kanban-länk och era gruppregler.
-6. **Bygg och kör:** `dotnet build`, sedan `dotnet run --project <ert projekt>`.
-7. **Kontrollera innan inlämning:** gå igenom [GATES.md](GATES.md) och kör [KODKONTROLL_PROMPT.md](KODKONTROLL_PROMPT.md) mot er kod.
-8. **Lämna in:** ladda ner zippen från er fork (**Code → Download ZIP**, på branchen `main`), och lämna in den på Classroom. En zip per grupp, och filen heter som er fork, till exempel `grupp-kodkrigarna-clo26-inlamning-2-start.zip`.
+Applikationen stödjer upp till fem utövare. Genom att välja en aktiv utövare kan användaren hantera sina träningspass, veckomål och statistik utan att behöva välja utövare vid varje menyval.
 
-**Reflektionen** skriver ni var för sig, i en egen fil som heter `<förnamn>-reflektion.md` (till exempel `marcus-reflektion.md`), och lämnar in den privat på Classroom. Namn, grupp och projekt står överst i filen. Den ligger inte i repot.
-
-**AI-stöd.** Kodkontrollen är en prompt som ni kör mot er egen kod: [KODKONTROLL_PROMPT.md](KODKONTROLL_PROMPT.md). Att köra den räknas som AI-stöd, och ska deklareras i README:n.
-
-**Testning och granskning** loggas i `peer_review_log.md`. Allt som krånglar, glitchar eller buggar loggas där, med hur det lösts.
-
-**README:n skriver ni själva.** Mallen är ett skelett. AI får användas, men det ska deklareras. Att köra kodkontrollen räknas också som AI-stöd.
-
-**Anpassa README:n till er presentation av projektet.** Skriv om den så att den beskriver ert projekt och era val, och inte står samma sak som mallen. Ta bort alla hakparenteser, instruktionstexter och kommentarer som bara hör till mallen.
-
-**Git:** gör varje commit med er egen identitet (`git config user.name` och `user.email`). Använd gärna GitHubs noreply-adress som e-post, så att er privata adress inte syns. Skriv inte om historiken (inga force-push eller squash på `main`). Läraren läser bidrag ur git-historiken.
-
-**Er fork kan vara publik.** Lägg aldrig hemligheter eller personuppgifter i repot.
-
-Koden ska följa Clean Code, DRY, SRP och SoC. Namn på klasser, metoder, variabler och tabeller är på engelska, men utskrifter och kommentarer är på svenska. Ingen connectionstring i koden. Minst tre commits.
-
----
+Informationen lagras permanent i MongoDB och finns kvar när programmet avslutas.
 
 ## Så kör du projektet
 
-### Databas
+### Förutsättningar
 
-Ni väljer databas själva: SQLite, MySQL, SQL Server, PostgreSQL, MongoDB eller en minnesdatabas. Motivera valet i reflektionen. Läraren kör er kod mot en egen, tom databas, så er kod måste bygga och seeda allt själv.
+- .NET 10 SDK
+- Docker Desktop eller Docker Engine
+- En tillgänglig MongoDB-server
 
-**A. SQLite (en fil, ingen server).** Enklast att komma igång med:
-```bash
-dotnet add package Microsoft.EntityFrameworkCore.Sqlite
-```
-Connectionstringen blir till exempel `Data Source=projekt.db`. Använd en **relativ** sökväg, inte `C:\...`.
+### Starta MongoDB
 
-**B. MongoDB lokalt med Docker** (kräver Docker Desktop eller Docker Engine):
-```bash
-docker run -d -p 27017:27017 --name mongo mongo:latest
-dotnet add package MongoDB.Driver
-```
-Connectionstringen blir `mongodb://localhost:27017`.
-
-**C. MongoDB Atlas i molnet** (gratis konto, ingen installation):
-1. Skapa ett konto på [mongodb.com/atlas](https://www.mongodb.com/cloud/atlas/register).
-2. Skapa ett gratiskluster (M0). Välj närmaste region.
-3. Under **Database Access**: skapa en databasanvändare med ett eget lösenord. Spara lösenordet.
-4. Under **Network Access**: lägg till er egen IP-adress (**Add Current IP Address**).
-5. Under **Database → Connect → Drivers**: kopiera connectionstringen. Den börjar med `mongodb+srv://`. Byt ut `<password>` mot ert lösenord.
-6. Installera drivrutinen: `dotnet add package MongoDB.Driver`.
-
-Atlas gränssnitt ändras ibland, så gå efter de rubriker som finns där.
-
-**D. MySQL med Docker:**
-```bash
-docker run -d --name mysql -e MYSQL_ROOT_PASSWORD=<ert lösenord> -p 3306:3306 mysql:8
-dotnet add package Pomelo.EntityFrameworkCore.MySql
-```
-Connectionstringen blir till exempel `server=localhost;port=3306;user=root;password=<ert lösenord>;database=projekt`.
-
-**E. PostgreSQL med Docker:**
-```bash
-docker run -d --name postgres -e POSTGRES_PASSWORD=<ert lösenord> -p 5432:5432 postgres:16
-dotnet add package Npgsql.EntityFrameworkCore.PostgreSQL
-```
-Connectionstringen blir till exempel `Host=localhost;Port=5432;Username=postgres;Password=<ert lösenord>;Database=projekt`.
-
-**F. SQL Server med Docker:**
-```bash
-docker run -d --name sqlserver -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD=<ett starkt lösenord> -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
-dotnet add package Microsoft.EntityFrameworkCore.SqlServer
-```
-Connectionstringen blir till exempel `Server=localhost,1433;User Id=sa;Password=<ett starkt lösenord>;TrustServerCertificate=True;Database=projekt`.
-
-**G. Minnesdatabas (EF Core InMemory).** Data försvinner när programmet stängs, så programmet bygger och seedar vid varje start:
-```bash
-dotnet add package Microsoft.EntityFrameworkCore.InMemory
-```
-
-Lösenorden ovan är platshållare. Lägg dem aldrig i koden eller i repot, bara i user-secrets.
-
-### Connectionstring (user-secrets)
-
-Connectionstringen ligger aldrig i koden, aldrig i repot och aldrig i zippen. Den sparas i en secrets-fil på er dator:
+Om en MongoDB-server inte redan finns tillgänglig kan en lokal server startas med Docker:
 
 ```bash
-dotnet user-secrets init --project <ert projekt>
-dotnet user-secrets set "DB_CONNECTION" "<er connectionstring>" --project <ert projekt>
+docker run -d --name traningsbok-mongo -p 127.0.0.1:27017:27017 -v traningsbok-mongo-data:/data/db mongo:8.0
 ```
 
-Läraren kör er kod mot sin egen Docker-server och sätter connectionstringen själv. Ni lämnar ingen connectionstring. Er kod måste därför bygga och seeda hela databasen själv vid första start.
+Docker-volymen gör att databasens innehåll finns kvar även när containern stoppas.
 
-### Starta programmet
+Om containern redan finns kan den startas igen med:
 
 ```bash
-dotnet run --project <ert projekt, till exempel Hushallsbudget>
+docker start traningsbok-mongo
 ```
 
-Vid första start skapar programmet databasen och lägger in exempeldata, om databasen är tom.
+### Konfigurera databasen
 
----
+Connectionstringen lagras lokalt med user-secrets och finns inte i källkoden eller repot.
+
+Öppna en terminal i repots rotmapp och kör:
+
+```bash
+dotnet user-secrets set "DB_CONNECTION" "$DB_CONNECTION" --project Traningsbok-Konsol
+```
+
+Kommandot ovan förutsätter att miljövariabeln DB_CONNECTION innehåller den egna connectionstringen. I Visual Studio går det även att högerklicka på projektet och välja Manage User Secrets.
+
+Connectionstringen måste innehålla namnet på databasen som ska användas.
+
+Programmet hämtar databasnamnet från connectionstringen. Det är därför möjligt att använda olika databaser för utveckling och testning utan att ändra källkoden.
+
+### Bygg och starta programmet
+
+```bash
+dotnet build Projekt.slnx
+```
+
+```bash
+dotnet run --project Traningsbok-Konsol
+```
+
+Vid första start mot en tom databas lägger programmet automatiskt in exempeldata. Inga manuella migrationer eller SQL-kommandon behövs.
+
+Exempeldata innehåller:
+
+- En fiktiv utövare: Kim Exempelsson.
+- Fyra träningspass.
+- Tillhörande övningar.
+- Ett veckomål.
+- Fem standardiserade träningstyper.
+
+Standardtyperna är Styrka, Kondition, Rörlighet, Bollsport och Övrigt.
+
+Befintlig data skrivs inte över eller dupliceras vid omstart.
 
 ## Upplägg
 
-- **Gränssnitt:** [konsol / Blazor / MVC]
-- **Databas:** [SQLite / MySQL / SQL Server / PostgreSQL / MongoDB / minnesdatabas]
-- **App:** [kort beskrivning]
+### Gränssnitt
+
+Vi valde en konsolapplikation för att kunna fokusera på objektorienterad programmering, datalagring, affärslogik och kodstruktur.
+
+Konsolgränssnittet använder numrerade menyval och svenska instruktioner.
+
+### Databas
+
+Vi valde MongoDB, som är en dokumentbaserad NoSQL-databas.
+
+I den tidigare inlämningen användes SQLite, som är en relationsbaserad fildatabas. Genom att välja MongoDB får vi erfarenhet av en annan typ av databas och hur dokumentbaserad datalagring fungerar.
+
+MongoDB passar projektet eftersom ett träningspass innehåller flera övningar som naturligt kan lagras tillsammans i ett dokument.
+
+### Funktioner
+
+Applikationens meny omfattar:
+
+- Lista träningspass.
+- Registrera träningspass.
+- Lägga till övningar.
+- Visa övningsstatistik.
+- Lägga till och lista utövare.
+- Visa detaljer om ett träningspass.
+- Ta bort träningspass.
+- Hantera träningstyper och veckomål.
+- Visa veckoöversikt.
+- Byta aktiv utövare.
+
+## Menyflöde
+
+```mermaid
+flowchart TD
+    A[Starta programmet] --> B[Anslut till MongoDB]
+    B --> C[Seed vid tom databas]
+    C --> D[Huvudmeny]
+    D --> E[Välj aktiv utövare]
+    D --> F[Hantera träningspass]
+    D --> G[Hantera utövare]
+    D --> H[Träningstyper och veckomål]
+    D --> I[Visa statistik]
+    D --> J[Avsluta]
+    E --> D
+    F --> D
+    G --> D
+    H --> D
+    I --> D
+```
+
+En aktiv utövare används för att avgöra vilka träningspass och vilken statistik som ska visas.
+
+Detta minskar antalet frågor användaren behöver besvara och gör navigeringen enklare.
+
+## Arkitektur
+
+Projektet är uppdelat i olika ansvarsområden.
+
+| Mapp | Ansvar |
+|---|---|
+| Models | Datamodeller och resultatmodeller |
+| Data | Databasanslutning, datalagring och skapande av repository |
+| Services | Affärslogik, statistik, formatering och interface |
+| UI | Menyer, inmatning och utskrifter |
+| Extensions | Gemensamma hjälpmetoder |
+| Program.cs | Konfiguration och sammankoppling av programmets delar |
+
+```mermaid
+flowchart TD
+    A[Program.cs] --> B[RepositoryFactory]
+    B --> C[MongoWorkoutRepository]
+    A --> D[UI och menyer]
+    D --> E[Services]
+    D --> F[IWorkoutRepository]
+    E --> F
+    F -. Implementeras av .-> C
+    C --> G[(MongoDB)]
+```
+
+### Single Responsibility Principle
+
+Klasserna har olika ansvarsområden.
+
+WorkoutMenu hanterar exempelvis användarens inmatning och utskrifter, medan MongoWorkoutRepository ansvarar för kommunikationen med databasen.
+
+WorkoutFormatter ansvarar för hur vikt och tid presenteras.
+
+### Separation of Concerns
+
+Användargränssnitt, affärslogik och datalagring är separerade.
+
+Menyerna behöver därför inte känna till hur MongoDB lagrar informationen.
+
+### DRY
+
+Gemensamma funktioner återanvänds i stället för att samma logik skrivs på flera ställen.
+
+Exempel är formatering av vikt och tid, validering av inmatning och hantering av veckans start och slut.
 
 ## UML-diagram
 
@@ -190,6 +248,11 @@ classDiagram
         +int TotalSets
     }
 
+    class Counter {
+        +string Id
+        +int Sequence
+    }
+
     Athlete "1" -- "0..*" Workout
     TrainingType "1" -- "0..*" Workout
     Workout "1" *-- "0..*" Exercise
@@ -204,54 +267,360 @@ classDiagram
     ExerciseStats ..> Exercise : beräknas från
 ```
 
-Kort förklaring: [vad är klass, vad är relation, varför ser det ut så här?]
+### Förklaring av UML-diagrammet
 
-## Refactoring-logg
+Varje ruta representerar en klass och visar klassens egenskaper.
 
-Minst tre förbättringar i er egen kod, före och efter:
+Relationerna visar hur klasserna hör ihop.
 
-### 1. [Vad ändrade ni?]
+- En utövare kan ha noll eller flera träningspass.
+- Varje träningspass tillhör en utövare och en träningstyp.
+- En träningstyp kan användas av flera träningspass.
+- Ett träningspass kan innehålla flera övningar.
+- En utövare kan ha flera veckomål för olika träningstyper.
+- Ett veckomål kan ha flera registrerade målmeddelanden.
 
-- **Problem:**
-- **Före:**
-- **Efter:**
-- **Varför blev det bättre?**
+Den fyllda diamanten mellan Workout och Exercise representerar komposition. Övningarna tillhör träningspasset och lagras inbäddade i samma MongoDB-dokument.
 
-### 2. [...]
+När ett träningspass tas bort försvinner därför även dess inbäddade övningar.
 
-### 3. [...]
+Streckade pilar representerar beroenden. WeekOverview och ExerciseStats beräknas från befintlig information och behöver inte lagras som separata dokument.
+
+Counter är en teknisk modell som används för att generera unika heltals-ID.
+
+## Databasstruktur
+
+MongoDB använder collections i stället för traditionella relationstabeller.
+
+| Collection | Innehåll |
+|---|---|
+| athletes | Utövare |
+| workouts | Träningspass med inbäddade övningar |
+| trainingTypes | Träningstyper |
+| weeklyGoals | Veckomål |
+| goalNotifications | Registrerade målmeddelanden |
+| counters | Räknare för ID-generering |
+
+Collections skapas automatiskt när data skrivs till dem.
+
+### Inbäddade övningar
+
+Vi valde att lagra övningar direkt i träningspassets dokument i stället för i en separat collection.
+
+Det gör att ett träningspass och dess övningar kan hämtas tillsammans. Det förenklar även borttagning eftersom övningarna försvinner tillsammans med träningspasset.
+
+En nackdel är att statistik över övningar från flera träningspass kan kräva att flera dokument läses och bearbetas.
+
+### Referenser
+
+Utövare, träningstyper och veckomål lagras separat eftersom de kan användas av flera andra dokument.
+
+Relationerna hanteras med ID-referenser.
+
+MongoDB har inte samma automatiska kontroll av främmande nycklar som en relationsdatabas. Applikationen behöver därför själv kontrollera att referenserna är giltiga.
+
+### ID-generering
+
+Vi valde att behålla heltals-ID i stället för att använda MongoDB:s ObjectId.
+
+Det gjorde det möjligt att återanvända befintliga modeller, repository-interface och numrerade menyval.
+
+För att undvika att ID återanvänds efter borttagning eller omstart sparas räknarna permanent i databasen.
+
+MongoDB:s atomiska increment-operation används för att öka räknaren.
+
+Nackdelen är att vi behöver egen kod för ID-generering och en extra collection. ObjectId hade varit ett naturligare alternativ i en större MongoDB-applikation.
 
 ## Fält och data
 
-Gå igenom varje fält i datamodellen. Behåll de fält programmet behöver och ta bort resten, både ur koden och ur databasen. Motivera varje fält, oavsett om ni behåller eller tar bort det.
+### Utövare
 
-| Entitet | Fält | Behålls / tas bort | Motivering |
-|---------|------|--------------------|------------|
-| | | | |
+| Entitet | Fält | Beslut | Motivering |
+|---|---|---|---|
+| Athlete | Id | Behålls | Identifierar utövaren och används i referenser. |
+| Athlete | FirstName | Behålls | Används för att identifiera utövaren i menyerna. |
+| Athlete | LastName | Behålls | Skiljer utövare med samma förnamn åt. |
+| Athlete | BirthDate | Tas bort | Ålder behövs inte för programmets funktioner. |
+| Athlete | HairColor | Tas bort | Saknar betydelse för träningsregistrering. |
+| Athlete | HeightCm | Tas bort | Används inte i programmets beräkningar. |
+| Athlete | Religion | Tas bort | Känslig personuppgift som inte behövs. |
+
+### Träningspass
+
+| Entitet | Fält | Beslut | Motivering |
+|---|---|---|---|
+| Workout | Id | Behålls | Identifierar träningspasset. |
+| Workout | Date | Behålls | Behövs för historik och veckoöversikt. |
+| Workout | Type | Tas bort | Ersätts med TrainingTypeId för att undvika duplicerade namn. |
+| Workout | TrainingTypeId | Läggs till | Kopplar passet till en träningstyp. |
+| Workout | Exercises | Behålls | Innehåller passets övningar. |
+| Workout | TimeInMinutes | Läggs till | Behövs för träningslängd, statistik och veckomål. |
+| Workout | Note | Läggs till | Ger möjlighet att skriva en frivillig anteckning. |
+| Workout | AthleteId | Läggs till | Kopplar träningspasset till rätt utövare. |
+
+### Övningar
+
+| Entitet | Fält | Beslut | Motivering |
+|---|---|---|---|
+| Exercise | Id | Behålls | Identifierar övningen. |
+| Exercise | Name | Behålls | Anger vilken övning som utförts. |
+| Exercise | Sets | Behålls | Behövs för registrering och statistik. |
+| Exercise | Reps | Behålls | Anger antal repetitioner. |
+| Exercise | Weight | Behålls | Behövs för viktregistrering och utvecklingsstatistik. |
+
+### Träningstyper
+
+| Entitet | Fält | Beslut | Motivering |
+|---|---|---|---|
+| TrainingType | Id | Läggs till | Identifierar träningstypen. |
+| TrainingType | Name | Läggs till | Visar träningstypens namn. |
+| TrainingType | IsProtected | Läggs till | Markerar träningstyper som inte får tas bort. |
+
+### Veckomål
+
+| Entitet | Fält | Beslut | Motivering |
+|---|---|---|---|
+| WeeklyGoal | Id | Läggs till | Identifierar veckomålet. |
+| WeeklyGoal | AthleteId | Läggs till | Kopplar målet till rätt utövare. |
+| WeeklyGoal | TrainingTypeId | Läggs till | Anger vilken träningstyp målet gäller. |
+| WeeklyGoal | TargetMinutes | Läggs till | Anger önskat antal träningsminuter per vecka. |
+
+### Målmeddelanden
+
+| Entitet | Fält | Beslut | Motivering |
+|---|---|---|---|
+| GoalNotification | Id | Läggs till | Identifierar registreringen. |
+| GoalNotification | WeeklyGoalId | Läggs till | Kopplar meddelandet till rätt mål. |
+| GoalNotification | Year | Läggs till | Skiljer samma veckonummer mellan olika år. |
+| GoalNotification | Week | Läggs till | Anger vilken vecka meddelandet gäller. |
+| GoalNotification | ThresholdPercentage | Läggs till | Anger vilken målgräns meddelandet gäller. |
+
+### ID-räknare
+
+| Entitet | Fält | Beslut | Motivering |
+|---|---|---|---|
+| Counter | Id | Läggs till | Identifierar vilken ID-serie räknaren gäller. |
+| Counter | Sequence | Läggs till | Sparar räknarens aktuella värde. |
+
+### Beräknade resultatmodeller
+
+Dessa modeller används för presentation av statistik och behöver inte lagras permanent.
+
+| Entitet | Fält | Beslut | Motivering |
+|---|---|---|---|
+| WeekOverview | Year | Används | Anger vilket år statistiken gäller. |
+| WeekOverview | Week | Används | Anger vilken vecka statistiken gäller. |
+| WeekOverview | WorkoutCount | Används | Visar antal träningspass. |
+| WeekOverview | TotalMinutes | Används | Visar total träningstid. |
+| WeekOverview | MinutesPerType | Används | Innehåller statistik per träningstyp. |
+| TrainingTypeMinutes | TrainingTypeName | Används | Visar träningstypens namn. |
+| TrainingTypeMinutes | Minutes | Används | Visar träningstid för typen. |
+| TrainingTypeMinutes | GoalMinutes | Används | Visar eventuellt veckomål. |
+| ExerciseStats | ExerciseName | Används | Anger vilken övning statistiken gäller. |
+| ExerciseStats | MaxWeight | Används | Visar högsta registrerade vikt. |
+| ExerciseStats | TotalSets | Används | Visar totalt antal registrerade set. |
+
+### Dataminimering och GDPR
+
+Vi har tagit bort personuppgifter som inte behövs för applikationens funktioner.
+
+Endast de uppgifter som behövs för att skilja utövare åt och registrera träning används.
+
+Exempeldata och testdata ska vara fiktiva. Verkliga personuppgifter ska inte publiceras i repot.
 
 ## Designmönster
 
 | Mönster | Var i koden | Varför |
-|---------|-------------|--------|
-| | | |
+|---|---|---|
+| Repository | MongoWorkoutRepository och IWorkoutRepository | Separerar datalagring från användargränssnitt och affärslogik. |
+| Factory | RepositoryFactory och IRepositoryFactory | Samlar skapandet av repositoryt på ett ställe. |
 
-Mönster ni valt bort: [ange vilka och varför]
+### Repository
+
+Repository fungerar som ett mellanlager mellan applikationen och databasen.
+
+Menyer och services använder IWorkoutRepository i stället för att kommunicera direkt med MongoDB.
+
+Det gör att databasimplementationen kan ändras utan att alla menyer och services behöver skrivas om.
+
+En nackdel är att mönstret innebär fler klasser och mer kod än om databasanrop hade skrivits direkt i menyerna.
+
+### Factory
+
+RepositoryFactory ansvarar för att skapa ett repository utifrån den connectionstring som programmet får från user-secrets.
+
+Program.cs använder vårt eget interface IRepositoryFactory.
+
+Factory separerar skapandet av repositoryt från användningen av det.
+
+Eftersom applikationen för närvarande endast använder en permanent databasimplementation är nyttan begränsad. Mönstret blir mer användbart om ytterligare databasimplementationer läggs till.
+
+### Mönster vi valt bort
+
+Builder används inte eftersom våra modeller är relativt enkla att skapa med konstruktorer och objektinitialisering.
+
+Strategy används inte för databasvalet eftersom programmet inte behöver växla mellan olika databasimplementationer under körning.
+
+## Refactoring-logg
+
+### 1. Separat modell för träningstyper
+
+**Problem:** Träningstypen lagrades som text direkt i träningspasset. Det försvårade hantering av egna träningstyper och namnändringar.
+
+**Före:**
+
+```csharp
+public string Type { get; set; }
+```
+
+**Efter:**
+
+```csharp
+public int TrainingTypeId { get; set; }
+```
+
+Träningstypens namn hämtas genom repositoryt.
+
+**Varför blev det bättre?**
+
+Träningstyper hanteras på ett gemensamt ställe. Flera träningspass kan referera till samma träningstyp utan att namnet behöver lagras upprepade gånger.
+
+Förändringen är både en förbättring av kodstrukturen och en förändring av datamodellen.
+
+### 2. Dynamiskt databasnamn
+
+**Problem:** Databasnamnet var hårdkodat i repositoryt. Det gjorde det svårare att testa mot en separat databas.
+
+**Före:**
+
+```csharp
+var client = new MongoClient(connectionString);
+var database = client.GetDatabase("traningsbok");
+```
+
+**Efter:**
+
+```csharp
+var mongoUrl = MongoUrl.Create(connectionString);
+var client = new MongoClient(mongoUrl);
+var database = client.GetDatabase(mongoUrl.DatabaseName);
+```
+
+**Varför blev det bättre?**
+
+Databasnamnet styrs nu genom konfigurationen i user-secrets.
+
+Samma kod kan användas för både utvecklingsdatabasen och en separat testdatabas utan att källkoden ändras.
+
+### 3. Gemensam formatering
+
+**Problem:** Formateringen av vikt och tid följde inte beställarens önskemål.
+
+**Före:**
+
+```csharp
+public string FormatWeight(decimal weight)
+    => $"{weight:F2} kg";
+
+public string FormatDuration(int minutes)
+    => $"{minutes} min";
+```
+
+**Efter:**
+
+```csharp
+public string FormatWeight(decimal weight)
+{
+    return $"{weight:0.#} kg";
+}
+
+public string FormatDuration(int minutes)
+{
+    if (minutes < 60)
+    {
+        return $"{minutes} min";
+    }
+
+    int hours = minutes / 60;
+    int remainingMinutes = minutes % 60;
+
+    return $"{hours} h {remainingMinutes:D2} min";
+}
+```
+
+**Varför blev det bättre?**
+
+Vikt och tid presenteras enligt beställarens önskemål.
+
+Formatteringen återanvänds genom IWorkoutFormatter, vilket gör att olika delar av användargränssnittet kan använda samma regler.
+
+Förändringen är även en funktionell rättning eftersom utskrifterna förändras.
+
+## Testning
+
+Under utvecklingen har vi bland annat testat:
+
+- Anslutning till MongoDB.
+- Automatisk seed mot en tom databas.
+- Permanent lagring efter omstart.
+- Registrering av träningspass.
+- Registrering av övningar.
+- Borttagning av träningspass.
+- Bekräftelse före borttagning.
+- Maxgränsen på fem utövare.
+- Separering av olika utövares träningspass.
+- Ogiltig vikt och ogiltiga datum.
+- ID-generering efter borttagning.
+- Formatering av vikt och tid.
+- Visning av träningspassets längd, anteckning och utövare.
+
+
 
 ## Granskning
 
 - Granskningsnotis: [GRANSKNINGSNOTIS.md](GRANSKNINGSNOTIS.md)
+- Testlogg: [peer_review_log.md](peer_review_log.md)
+- Gruppinformation: [GRUPP.md](GRUPP.md)
+- Inlämningskontroller: [GATES.md](GATES.md)
+
 
 ## AI-deklaration
 
-AI-stöd ska deklareras. Fyll i tabellen, och skriv vad ni själva granskat och ändrat.
+Under projektets gång har vi använt AI som ett hjälpmedel
+vid planering, problemlösning, programmering och dokumentation.
 
-| Verktyg | Vad användes det till | Vilka filer / delar | Vad ändrades efter granskning |
-|---------|-----------------------|---------------------|-------------------------------|
-| | | | |
+Vi har själva ansvarat för projektets tekniska beslut,
+arbetsfördelning, implementation, granskning och testning.
 
-Om ni inte använt AI: skriv "Ingen AI användes".
+| Verktyg | Vad användes det till | Filer och delar | Eget arbete och granskning |
+|---|---|---|---|
+| ChatGPT | Planering och strukturering | Projektplanering och Kanban | Vi har anpassat arbetsplanen, fördelat arbetsuppgifterna och prioriterat arbetet. |
+| ChatGPT | Teknisk vägledning och kodförslag | Databasimplementation, designmönster och användargränssnitt | Vi har valt tekniska lösningar, granskat kodförslag och integrerat dem i projektet. |
+| ChatGPT | Felsökning och testning | Databasanslutning, validering och funktionalitet | Vi har själva genomfört tester, identifierat problem och kontrollerat att lösningarna fungerar. |
+| ChatGPT | Språkligt och strukturellt stöd | Projektdokumentation | Dokumentationen har utgått från våra tekniska beslut, vår kod och våra genomförda tester vilka har antecknats under arbetets gång och sedan snyggats till med AI. |
+
+AI har fungerat som ett stöd i utvecklings- och lärandeprocessen,
+bland annat genom att förklara tekniska koncept, diskutera
+alternativa lösningar och ge konkreta kodförslag.
+
+Vi har själva tagit ställning till vilka lösningar som passar
+projektet och ansvarat för att koden fungerar och uppfyller
+beställarens krav.
+
 
 ## Tekniker
 
-- C# / .NET 10
-- [Lägg till de paket ni använt]
+- C#
+- .NET 10
+- MongoDB 8
+- MongoDB.Driver
+- Docker
+- Microsoft.Extensions.Configuration
+- Microsoft.Extensions.Configuration.UserSecrets
+- LINQ
+- ISOWeek
+- Git
+- GitHub
+- Trello
+- Mermaid
+- Visual Studio

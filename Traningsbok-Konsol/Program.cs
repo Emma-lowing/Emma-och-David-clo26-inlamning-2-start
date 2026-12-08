@@ -4,6 +4,7 @@ using System.Text;
 using Microsoft.Extensions.Configuration;
 using Traningsbok.Services;
 using Traningsbok.UI;
+using Traningsbok.Data;
 
 // Svenska tecken och svenskt talformat (62,5 i stället för 62.5).
 Console.OutputEncoding = Encoding.UTF8;
@@ -17,13 +18,16 @@ var config = new ConfigurationBuilder()
     .Build();
 
 string? connectionString = config["DB_CONNECTION"];
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    Console.WriteLine("DB_CONNECTION saknas i user-secrets.");
+    return;
+}
 
-// Byt den här raden när ni har en riktig databas, till exempel:
-//   IWorkoutRepository repository = new MongoWorkoutRepository(connectionString);
-// Er databasklass ska skapa databasen och seeda exempeldata vid första start, om den är tom.
-// Här passar till exempel mönstret Factory: en klass som väljer och skapar rätt repository
-// utifrån konfigurationen, så att Program.cs inte behöver känna till varje databasklass.
-IWorkoutRepository repository = new InMemoryWorkoutRepository();
+// Factory ansvarar för att skapa vår repository.
+IRepositoryFactory factory = new RepositoryFactory();
+IWorkoutRepository repository = factory.Create(connectionString);
+
 var athleteSession = new AthleteSession();
 var athleteSelector = new AthleteSelector(repository, athleteSession);
 
