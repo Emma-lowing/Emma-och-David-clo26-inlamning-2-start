@@ -6,6 +6,11 @@ public static class FormattingExtensions
 {
     public static string ToTrainingTime(this int minutes)
     {
+        return ((long)minutes).ToTrainingTime();
+    }
+
+    public static string ToTrainingTime(this long minutes)
+    {
         if (minutes < 60)
         {
             return $"{minutes} min";

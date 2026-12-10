@@ -73,7 +73,7 @@ public class WorkoutMenu
             AthleteId = athleteId,
             TrainingTypeId = typeId,
             Date = ConsoleInput.ReadDate("Datum"),
-            TimeInMinutes = ConsoleInput.ReadInt("Längd i minuter", min: 1),
+            TimeInMinutes = ConsoleInput.ReadInt("Längd i minuter", min: 1, max: Workout.MaxMinutes),
             Note = ConsoleInput.ReadText("Anteckning (valfritt)")
         };
 

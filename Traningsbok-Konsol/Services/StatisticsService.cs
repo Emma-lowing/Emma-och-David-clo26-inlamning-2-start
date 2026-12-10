@@ -45,7 +45,7 @@ public class StatisticsService : IStatisticsService
 
                 Minutes = workouts
             .Where(w => w.TrainingTypeId == type.Id)
-            .Sum(w => w.TimeInMinutes),
+            .Sum(w => (long)w.TimeInMinutes),
 
                 GoalMinutes = _repository
             .GetWeeklyGoal(athleteId, type.Id)?.TargetMinutes
@@ -60,7 +60,7 @@ public class StatisticsService : IStatisticsService
             Year = year,
             Week = weekNumber,
             WorkoutCount = workouts.Count,
-            TotalMinutes = workouts.Sum(w => w.TimeInMinutes),
+            TotalMinutes = workouts.Sum(w => (long)w.TimeInMinutes),
             MinutesPerType = minutesPerType
         };
     }

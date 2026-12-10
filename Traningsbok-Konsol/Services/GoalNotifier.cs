@@ -35,12 +35,12 @@ public class GoalNotifier : IGoalNotifier
         int year = ISOWeek.GetYear(workout.Date.ToDateTime(TimeOnly.MinValue));
         int week = ISOWeek.GetWeekOfYear(workout.Date.ToDateTime(TimeOnly.MinValue));
 
-        int totalMinutes = _repository.GetAllWorkouts()
+        long totalMinutes = _repository.GetAllWorkouts()
             .Where(w => w.AthleteId == workout.AthleteId
                 && w.TrainingTypeId == workout.TrainingTypeId
                 && w.Date >= start
                 && w.Date <= end)
-            .Sum(w => w.TimeInMinutes);
+            .Sum(w => (long)w.TimeInMinutes);
 
         double percentage = (double)totalMinutes / goal.TargetMinutes * 100;
 
