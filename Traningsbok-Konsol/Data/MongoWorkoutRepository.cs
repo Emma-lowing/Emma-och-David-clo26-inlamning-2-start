@@ -76,10 +76,10 @@ public class MongoWorkoutRepository : IWorkoutRepository
 
     public void AddAthlete(Athlete athlete)
     {
-        if (_athletes.CountDocuments(a => true) >= 5)
+        if (_athletes.CountDocuments(a => true) >= Athlete.MaxCount)
         {
             throw new ArgumentException(
-                "Det får finnas max fem utövare.");
+                $"Det får finnas max {Athlete.MaxCount} utövare.");
         }
 
         athlete.Id = GetNextId("athletes");
@@ -234,6 +234,63 @@ public class MongoWorkoutRepository : IWorkoutRepository
             n => n.WeeklyGoalId == weeklyGoalId);
     }
 
+    public List<Workout> GetWorkoutsByTrainingType(int trainingTypeId)
+    {
+        return _workouts.Find(w => w.TrainingTypeId == trainingTypeId)
+            .SortBy(w => w.Date)
+            .ToList();
+    }
+
+    public List<Workout> GetWorkoutsByAthlete(int athleteId)
+    {
+        return _workouts.Find(w => w.AthleteId == athleteId)
+            .SortBy(w => w.Date)
+            .ToList();
+    }
+
+    public List<Workout> GetWorkoutsByWeek(
+        int athleteId, DateOnly start, DateOnly end,
+        int? trainingTypeId = null)
+    {
+        var filter = Builders<Workout>.Filter.Where(w =>
+            w.AthleteId == athleteId &&
+            w.Date >= start &&
+            w.Date <= end);
+
+        if (trainingTypeId.HasValue)
+        {
+            filter &= Builders<Workout>.Filter.Eq(
+                w => w.TrainingTypeId, trainingTypeId.Value);
+        }
+
+        return _workouts.Find(filter)
+            .SortBy(w => w.Date)
+            .ToList();
+    }
+
+    public List<WeeklyGoal> GetWeeklyGoalsByTrainingType(int trainingTypeId)
+    {
+        return _weeklyGoals.Find(g => g.TrainingTypeId == trainingTypeId)
+            .ToList();
+    }
+
+    public List<WeeklyGoal> GetWeeklyGoalsByAthlete(int athleteId)
+    {
+        return _weeklyGoals.Find(g => g.AthleteId == athleteId)
+            .ToList();
+    }
+
+    public bool HasGoalNotification(
+        int weeklyGoalId, int year, int week, int threshold)
+    {
+        return _goalNotifications.Find(n =>
+            n.WeeklyGoalId == weeklyGoalId &&
+            n.Year == year &&
+            n.Week == week &&
+            n.ThresholdPercentage >= threshold)
+            .Any();
+    }
+
     private void Seed()
     {
         // Befintlig data ska inte skrivas över eller dupliceras.
@@ -261,7 +318,7 @@ public class MongoWorkoutRepository : IWorkoutRepository
 
         var other = new TrainingType
         {
-            Name = "Övrigt",
+            Name = TrainingType.OtherName,
             IsProtected = true
         };
 
@@ -279,22 +336,22 @@ public class MongoWorkoutRepository : IWorkoutRepository
             TimeInMinutes = 65,
             Note = "Ben",
             Exercises = new List<Exercise>
-        {
-            new Exercise
             {
-                Name = "Knäböj",
-                Sets = 3,
-                Reps = 8,
-                Weight = 62.5m
-            },
-            new Exercise
-            {
-                Name = "Marklyft",
-                Sets = 3,
-                Reps = 5,
-                Weight = 80m
+                new Exercise
+                {
+                    Name = "Knäböj",
+                    Sets = 3,
+                    Reps = 8,
+                    Weight = 62.5m
+                },
+                new Exercise
+                {
+                    Name = "Marklyft",
+                    Sets = 3,
+                    Reps = 5,
+                    Weight = 80m
+                }
             }
-        }
         });
 
         AddWorkout(new Workout
@@ -312,15 +369,15 @@ public class MongoWorkoutRepository : IWorkoutRepository
             Date = new DateOnly(2026, 11, 18),
             TimeInMinutes = 60,
             Exercises = new List<Exercise>
-        {
-            new Exercise
             {
-                Name = "Knäböj",
-                Sets = 4,
-                Reps = 6,
-                Weight = 65m
+                new Exercise
+                {
+                    Name = "Knäböj",
+                    Sets = 4,
+                    Reps = 6,
+                    Weight = 65m
+                }
             }
-        }
         });
 
         AddWorkout(new Workout
@@ -338,5 +395,4 @@ public class MongoWorkoutRepository : IWorkoutRepository
             TargetMinutes = 100
         });
     }
-
 }

@@ -57,17 +57,16 @@ public class TrainingTypeService : ITrainingTypeService
         }
 
         TrainingType? otherType = _repository.GetAllTrainingTypes()
-            .FirstOrDefault(t => t.Name == "Övrigt" && t.IsProtected);
+            .FirstOrDefault(t => t.Name == TrainingType.OtherName && t.IsProtected);
 
         if (otherType is null)
         {
-            throw new InvalidOperationException("Träningstypen Övrigt saknas.");
+            throw new InvalidOperationException(
+                $"Träningstypen {TrainingType.OtherName} saknas.");
         }
 
         // Flytta berörda träningspass till Övrigt.
-        var workouts = _repository.GetAllWorkouts()
-            .Where(w => w.TrainingTypeId == trainingTypeId)
-            .ToList();
+        var workouts = _repository.GetWorkoutsByTrainingType(trainingTypeId);
 
         foreach (Workout workout in workouts)
         {
@@ -76,9 +75,7 @@ public class TrainingTypeService : ITrainingTypeService
         }
 
         // Ta bort tillhörande veckomål och målmeddelanden.
-        var goals = _repository.GetAllWeeklyGoals()
-            .Where(g => g.TrainingTypeId == trainingTypeId)
-            .ToList();
+        var goals = _repository.GetWeeklyGoalsByTrainingType(trainingTypeId);
 
         foreach (WeeklyGoal goal in goals)
         {
@@ -91,9 +88,10 @@ public class TrainingTypeService : ITrainingTypeService
 
     public void SetWeeklyGoal(int athleteId, int trainingTypeId, int minutes)
     {
-        if (minutes < 1 || minutes > 10080)
+        if (minutes < 1 || minutes > WeeklyGoal.MaxMinutes)
         {
-            throw new ArgumentException("Veckomålet måste vara mellan 1 och 10080 minuter.");
+            throw new ArgumentException(
+                $"Veckomålet måste vara mellan 1 och {WeeklyGoal.MaxMinutes} minuter.");
         }
 
         if (_repository.GetAthlete(athleteId) == null)

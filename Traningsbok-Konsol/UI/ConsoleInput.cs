@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.IO;
 
 namespace Traningsbok.UI;
 
@@ -13,7 +14,16 @@ public static class ConsoleInput
     public static string ReadText(string prompt)
     {
         Console.Write($"{prompt}: ");
-        return (Console.ReadLine() ?? "").Trim();
+
+        string? input = Console.ReadLine();
+
+        // Avbryt om det inte finns mer indata att läsa.
+        if (input is null)
+        {
+            throw new EndOfStreamException();
+        }
+
+        return input.Trim();
     }
 
     public static string ReadRequiredText(string prompt)
@@ -38,7 +48,24 @@ public static class ConsoleInput
             {
                 return value;
             }
-            WriteWarning($"Skriv ett heltal mellan {min} och {max}.");
+
+            // Anpassa felmeddelandet efter angivna gränser.
+            if (min == int.MinValue && max == int.MaxValue)
+            {
+                WriteWarning("Skriv ett heltal.");
+            }
+            else if (max == int.MaxValue)
+            {
+                WriteWarning($"Skriv ett heltal som är minst {min}.");
+            }
+            else if (min == int.MinValue)
+            {
+                WriteWarning($"Skriv ett heltal som är högst {max}.");
+            }
+            else
+            {
+                WriteWarning($"Skriv ett heltal mellan {min} och {max}.");
+            }
         }
     }
 
