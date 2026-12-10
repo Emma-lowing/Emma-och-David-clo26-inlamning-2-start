@@ -47,9 +47,11 @@ public class WorkoutMenu
         foreach (Workout workout in workouts)
         {
             string typeName = GetTrainingTypeName(workout.TrainingTypeId);
+            string exerciseText = workout.Exercises.Count == 1 ? "övning" : "övningar";
 
-            Console.WriteLine($"{workout.Id}. {workout.Date:yyyy-MM-dd} {typeName} ({workout.Exercises.Count} övningar)");
+            Console.WriteLine($"{workout.Id}. {workout.Date:yyyy-MM-dd} {typeName} ({workout.Exercises.Count} {exerciseText})");
         }
+
     }
 
     public void AddWorkout()

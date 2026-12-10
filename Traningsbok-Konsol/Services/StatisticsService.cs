@@ -32,11 +32,7 @@ public class StatisticsService : IStatisticsService
         DateOnly start = date.StartOfWeek();
         DateOnly end = date.EndOfWeek();
 
-        var workouts = _repository.GetAllWorkouts()
-            .Where(w => w.AthleteId == athleteId
-                && w.Date >= start
-                && w.Date <= end)
-            .ToList();
+        var workouts = _repository.GetWorkoutsByWeek(athleteId, start, end);
 
         var minutesPerType = _repository.GetAllTrainingTypes()
             .Select(type => new TrainingTypeMinutes
@@ -67,8 +63,7 @@ public class StatisticsService : IStatisticsService
 
     public ExerciseStats GetExerciseStats(int athleteId, string exerciseName)
     {
-        var exercises = _repository.GetAllWorkouts()
-            .Where(w => w.AthleteId == athleteId)
+        var exercises = _repository.GetWorkoutsByAthlete(athleteId)
             .SelectMany(w => w.Exercises)
             .Where(e => string.Equals(e.Name, exerciseName,
                 StringComparison.OrdinalIgnoreCase))
