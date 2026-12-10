@@ -10,7 +10,7 @@ public class Exercise
     public int Sets { get; set; }
     public int Reps { get; set; }
     public decimal Weight { get; set; }
-
+    public const decimal MaxWeight = 1000m;
     // WorkoutId behövs inte eftersom övningarna
     // lagras som inbäddade dokument i Workout.
 }

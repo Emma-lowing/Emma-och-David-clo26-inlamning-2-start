@@ -99,7 +99,7 @@ public class WorkoutMenu
             Name = ConsoleInput.ReadRequiredText("Övning"),
             Sets = ConsoleInput.ReadInt("Antal set", min: 1, max: 100),
             Reps = ConsoleInput.ReadInt("Antal reps", min: 1, max: 1000),
-            Weight = ConsoleInput.ReadDecimal("Vikt i kg", min: 0),
+            Weight = ConsoleInput.ReadDecimal("Vikt i kg", min: 0, max: Exercise.MaxWeight),
         };
 
         _repository.AddExercise(workout.Id, exercise);
