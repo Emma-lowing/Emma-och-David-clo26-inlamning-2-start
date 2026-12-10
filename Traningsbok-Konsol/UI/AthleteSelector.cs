@@ -36,7 +36,7 @@ public class AthleteSelector
 
         foreach (Athlete athlete in athletes)
         {
-            Console.WriteLine($"{athlete.Id}. {athlete.FirstName} {athlete.LastName}");
+            Console.WriteLine($"{athlete.Id}. {athlete.GetFullName()}");
         }
 
         int id = ConsoleInput.ReadInt("Välj utövare", min: 1);

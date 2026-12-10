@@ -126,7 +126,7 @@ public class WorkoutMenu
 
         if (athlete is not null)
         {
-            Console.WriteLine($"Utövare: {athlete.FirstName} {athlete.LastName}");
+            Console.WriteLine($"Utövare: {athlete.GetFullName()}");
         }
 
         Console.WriteLine($"Längd: {_formatter.FormatDuration(workout.TimeInMinutes)}");
@@ -176,7 +176,7 @@ public class WorkoutMenu
     {
         foreach (Athlete athlete in _repository.GetAllAthletes())
         {
-            Console.WriteLine($"{athlete.Id}. {athlete.FirstName} {athlete.LastName}");
+            Console.WriteLine($"{athlete.Id}. {athlete.GetFullName()}");
         }
     }
 
