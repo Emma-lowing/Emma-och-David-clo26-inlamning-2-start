@@ -101,4 +101,4 @@ Viktigast först. Ingen punkt har en färdig lösning, bara vad som är fel och 
 - [ ] Godkänd
 - [x] Ändring begärd: **R1** och **R2** behövs för att programmet inte ska fastna eller förstöra en veckas översikt. R3, R4 och R6 är starkt rekommenderade. Övriga är kodkvalitet som ni själva bedömer.
 
-**Godkänd av gruppen:** [gruppnamn och datum, fylls i av gruppen]
+**Godkänd av gruppen:** Demma (Emma och David), 2026-12-10
