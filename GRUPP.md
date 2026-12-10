@@ -14,7 +14,7 @@
 
 | Namn            | Roll i gruppen                                | Ansvar i koden                                                                                                                                                                                         |
 | --------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Emma Löwing     | Databas och träningsregistrering              | Databasanslutning, MongoDB-repository, automatisk databasinitiering, seed, hantering av utövare och träningstyper samt registrering, visning och borttagning av träningspass och tillhörande övningar. |
+| Emma Löwing | Emma-lowing | MongoWorkoutRepository, RepositoryFactory, IRepositoryFactory, Counter, träningsregistrering i WorkoutMenu, hantering av egna träningstyper och felhantering vid uppstart. Efter lärarens kodgranskning har Emma även arbetat med R1, R4, R5, R6, R7, R8, R10, R11, R12 och R13 enligt arbetsfördelningen i codereview-log.md. | Har arbetat med README, GRUPP.md, GRANSKNINGSNOTIS.md, peer_review_log.md, codereview.md och codereview-log.md samt dokumentation av databasval, datalagring och testresultat. |
 | David Sundkvist | Statistik, träningsmål och användargränssnitt | Konsolmenyer, navigering, veckoöversikt, veckoberäkningar, övningsstatistik, veckomål, målmeddelanden samt gemensamma metoder för formatering och validering.                                          |
 
 Båda ansvarar gemensamt för datamodellen, UML-diagrammet, arkitekturen, val av designmönster, integration, testning, refactoring, kodgranskning och dokumentation.
