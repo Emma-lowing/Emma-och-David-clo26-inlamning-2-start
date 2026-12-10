@@ -1,3 +1,4 @@
+
 # Träningsbok – Inlämning 2
 
 **Grupp:** Emma Löwing och David Sundkvist  
@@ -180,11 +181,15 @@ Gemensamma funktioner återanvänds i stället för att samma logik skrivs på f
 
 Exempel är formatering av vikt och tid, validering av inmatning och hantering av veckans start och slut.
 
+Efter kodgranskningen har vi även samlat gemensamma regler i modellernas konstanter: `TrainingType.OtherName`, `WeeklyGoal.MaxMinutes` och `Athlete.MaxCount`. Detta minskar risken för att samma regel definieras med olika värden på flera ställen.
+
 ### Dependency Injection
 
 Vi skickar in beroenden genom klassernas konstruktorer. Exempelvis tar StatisticsService och GoalNotifier emot IWorkoutRepository.
 
 Det gjorde att vi kunde utveckla och testa statistik och veckomål med InMemoryWorkoutRepository innan MongoDB var färdig.
+
+Efter kodgranskningen togs InMemory-implementationen bort eftersom den inte längre används. MongoWorkoutRepository är nu den enda repository-implementationen.
 
 Program.cs ansvarar för att koppla ihop programmets olika delar.
 
@@ -195,6 +200,7 @@ classDiagram
     direction TB
 
     class Athlete {
+        +int MaxCount$
         +int Id
         +string FirstName
         +string LastName
@@ -219,12 +225,14 @@ classDiagram
     }
 
     class TrainingType {
+        +string OtherName$
         +int Id
         +string Name
         +bool IsProtected
     }
 
     class WeeklyGoal {
+        +int MaxMinutes$
         +int Id
         +int AthleteId
         +int TrainingTypeId
@@ -299,6 +307,8 @@ När ett träningspass tas bort försvinner därför även dess inbäddade övni
 Streckade pilar representerar beroenden. WeekOverview och ExerciseStats beräknas från befintlig information och behöver inte lagras som separata dokument.
 
 Counter är en teknisk modell som används för att generera unika heltals-ID.
+
+MaxCount, OtherName och MaxMinutes är konstanter som tillhör respektive klass. De representerar gemensamma regler i applikationen och lagras inte som fält i databasen.
 
 ## Databasstruktur
 
@@ -459,6 +469,8 @@ Det gör att databasimplementationen kan ändras utan att alla menyer och servic
 
 En nackdel är att mönstret innebär fler klasser och mer kod än om databasanrop hade skrivits direkt i menyerna.
 
+Efter kodgranskningen har repositoryt kompletterats med riktade metoder för hämtning av träningspass och veckomål samt kontroll av tidigare målmeddelanden. Dessa metoder gör det möjligt att låta databasen filtrera informationen i stället för att först hämta alla dokument och sedan filtrera dem i applikationen.
+
 ### Factory
 
 RepositoryFactory ansvarar för att skapa ett repository utifrån den connectionstring som programmet får från user-secrets.
@@ -468,6 +480,8 @@ Program.cs använder vårt eget interface IRepositoryFactory.
 Factory separerar skapandet av repositoryt från användningen av det.
 
 Eftersom applikationen för närvarande endast använder en permanent databasimplementation är nyttan begränsad. Mönstret blir mer användbart om ytterligare databasimplementationer läggs till.
+
+Efter kodgranskningen ansvarar RepositoryFactory även för att hantera databasspecifika undantag vid skapandet av repositoryt. Dessa omvandlas till InvalidOperationException med begripliga felmeddelanden. Program.cs behöver därför inte känna till MongoDB:s specifika undantagstyper.
 
 ### Observer
 
@@ -649,12 +663,18 @@ Vi testade först statistik och veckomål med InMemory och fortsatte sedan med M
 
 Vi använder även AI som stöd vid sluttestningen för att hitta fel och kontrollera programmets funktioner. Testresultaten dokumenteras i peer_review_log.md.
 
+Efter lärarens kodgranskning genomfördes ytterligare tester av de åtgärdade granskningsärendena. Emmas avslutande testomgång den 10 december 2026 omfattade 179 godkända kontroller och 0 underkända. Projektet byggdes med 0 fel och 0 varningar.
+
+Databasrelaterade funktioner testades mot riktig MongoDB i isolerade testdatabaser. Testresultat, kvarstående begränsningar och motiveringar till arkitekturbeslut dokumenteras i codereview-log.md.
+
 ## Granskning
 
 - Granskningsnotis: [GRANSKNINGSNOTIS.md](GRANSKNINGSNOTIS.md)
 - Testlogg: [peer_review_log.md](peer_review_log.md)
 - Gruppinformation: [GRUPP.md](GRUPP.md)
 - Inlämningskontroller: [GATES.md](GATES.md)
+- Lärarens kodgranskning: [codereview.md](codereview.md)
+- Åtgärder och tester efter kodgranskningen: [codereview-log.md](codereview-log.md)
 
 ## AI-deklaration
 
@@ -673,6 +693,8 @@ arbetsfördelning, implementation, granskning och testning.
 | ChatGPT | Kodförslag och förklaringar | Statistik, veckomål, Observer och extension methods | David har arbetat med kodförslagen, testat funktionerna och anpassat koden till projektet. |
 | OpenAI Codex | Sluttestning och felsökning | Hela applikationen | Vi har använt Codex för att testa programmets funktioner och hitta fel. Vi ansvarar för att granska testresultaten. |
 | ChatGPT | Dokumentationsstöd | README-filerna i Traningsbok-Konsol samt Models, Data, Services och UI | AI tog fram ersättningstexter utifrån projektets kod. Emma gick igenom och lade in texterna. |
+| ChatGPT | Analys av lärarens kodgranskning, kodförslag och dokumentation | R1, R4, R5, R6, R7, R8, R10, R11, R12 och R13 samt codereview-log.md och README.md | AI tog fram kodförslag, förklaringar och dokumentation. Emma diskuterade alternativa lösningar, tog ställning till förslagen, integrerade kodändringarna och gick igenom dokumentationen. |
+| OpenAI Codex | Testning efter kodgranskningen | Emmas åtgärdade granskningsärenden | Codex genomförde automatiserade och isolerade tester samt tester mot MongoDB. Emma gick igenom testresultaten och bedömde kvarstående begränsningar. |
 
 AI har fungerat som ett stöd i utvecklings- och lärandeprocessen,
 bland annat genom att förklara tekniska koncept, diskutera
