@@ -1,3 +1,5 @@
+using System.IO;
+
 namespace Traningsbok.UI;
 
 /// <summary>
@@ -13,12 +15,13 @@ public class Menu
     private readonly List<(string Key, string Label, Action Action)> _items = new();
 
     public Menu(string title, string exitLabel = "Tillbaka",
-    Func<string>? statusText = null)
+        Func<string>? statusText = null)
     {
         _title = title;
         _exitLabel = exitLabel;
         _statusText = statusText;
     }
+
     public Menu Add(string key, string label, Action action)
     {
         _items.Add((key, label, action));
@@ -37,7 +40,7 @@ public class Menu
                 Console.WriteLine($"{item.Key}. {item.Label}");
             }
             Console.WriteLine($"0. {_exitLabel}");
-            
+
             if (_statusText is not null)
             {
                 Console.WriteLine(_statusText());
@@ -59,20 +62,27 @@ public class Menu
             RunSafely(selected.Action);
         }
     }
+
     private static void RunSafely(Action action)
     {
         try
         {
             action();
         }
+        catch (EndOfStreamException)
+        {
+            // Låt Program.cs hantera avslutad indata.
+            throw;
+        }
         catch (ArgumentException ex)
         {
             ConsoleInput.WriteWarning(ex.Message);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            ConsoleInput.WriteWarning($"Något gick fel: {ex.Message}");
+            ConsoleInput.WriteWarning(
+                "Ett oväntat fel inträffade. Försök igen. " +
+                "Om problemet kvarstår, starta om programmet.");
         }
     }
-
 }

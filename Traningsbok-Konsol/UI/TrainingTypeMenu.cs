@@ -12,7 +12,7 @@ public class TrainingTypeMenu
     private readonly ITrainingTypeService _trainingTypes;
 
     public TrainingTypeMenu(ITrainingTypeService trainingTypes,
-     AthleteSession session)
+        AthleteSession session)
     {
         _trainingTypes = trainingTypes;
         _session = session;
@@ -32,7 +32,6 @@ public class TrainingTypeMenu
     {
         foreach (TrainingType trainingType in _trainingTypes.GetAll())
         {
-            
             Console.WriteLine($"{trainingType.Id}. {trainingType.Name}");
         }
     }
@@ -50,7 +49,9 @@ public class TrainingTypeMenu
         ListTrainingTypes();
         int id = ConsoleInput.ReadInt("Träningstypens nummer", min: 1);
 
-        if (!ConsoleInput.Confirm("Passen med träningstypen flyttas till \"Övrigt\". Fortsätta?"))
+        if (!ConsoleInput.Confirm(
+            $"Passen med träningstypen flyttas till \"{TrainingType.OtherName}\". " +
+            "Tillhörande veckomål och målmeddelanden tas bort. Fortsätta?"))
         {
             Console.WriteLine("Inget togs bort.");
             return;
@@ -70,12 +71,10 @@ public class TrainingTypeMenu
 
         int id = ConsoleInput.ReadInt("Träningstypens nummer", min: 1);
 
-        // En vecka har 10 080 min
         int minutes = ConsoleInput.ReadInt(
-            "Veckomål i minuter", min: 1, max: 10080);
+            "Veckomål i minuter", min: 1, max: WeeklyGoal.MaxMinutes);
 
         _trainingTypes.SetWeeklyGoal(athleteId, id, minutes);
-
         Console.WriteLine("Veckomålet är sparat.");
     }
 }

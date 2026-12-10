@@ -1,8 +1,8 @@
 // Startpunkt för Traningsbok (konsol). Här kopplas alla delar ihop, och sedan startar menyn.
 using System.Globalization;
+using System.IO;
 using System.Text;
 using Microsoft.Extensions.Configuration;
-using MongoDB.Driver;
 using Traningsbok.Services;
 using Traningsbok.UI;
 using Traningsbok.Data;
@@ -32,34 +32,12 @@ IWorkoutRepository repository;
 // Anslutning och seedning måste lyckas innan menyerna startas.
 try
 {
+    Console.WriteLine("Ansluter till databasen...");
     repository = factory.Create(connectionString);
 }
-catch (ArgumentException)
+catch (InvalidOperationException ex)
 {
-    Console.WriteLine(
-        "Databasinställningen är ogiltig. Kontrollera att DB_CONNECTION " +
-        "i user-secrets innehåller en giltig anslutning och ett databasnamn.");
-    return;
-}
-catch (FormatException)
-{
-    Console.WriteLine(
-        "Databasinställningen har fel format. Kontrollera DB_CONNECTION " +
-        "i user-secrets.");
-    return;
-}
-catch (TimeoutException)
-{
-    Console.WriteLine(
-        "Kunde inte ansluta till databasen. Kontrollera att MongoDB " +
-        "är startad och att anslutningsinställningen är korrekt.");
-    return;
-}
-catch (MongoException)
-{
-    Console.WriteLine(
-        "Ett databasfel inträffade när programmet startades. " +
-        "Kontrollera databasanslutningen och försök igen.");
+    Console.WriteLine(ex.Message);
     return;
 }
 
@@ -73,6 +51,7 @@ IStatisticsService statistics = new StatisticsService(repository);
 IWorkoutFormatter formatter = new WorkoutFormatter();
 
 var workoutMenu = new WorkoutMenu(repository, trainingTypes, formatter, athleteSession);
+
 // Målmeddelanden kontrolleras automatiskt när ett pass har sparats.
 workoutMenu.WorkoutSaved += workout =>
 {
@@ -81,25 +60,34 @@ workoutMenu.WorkoutSaved += workout =>
         ConsoleInput.WriteWarning(message);
     }
 };
+
 var trainingTypeMenu = new TrainingTypeMenu(trainingTypes, athleteSession);
 
 var statisticsMenu = new StatisticsMenu(statistics, formatter, athleteSession);
 
 Console.WriteLine("Välkommen till Träningsbok!");
 
-new Menu("Träningsbok", exitLabel: "Avsluta",
-    statusText: athleteSelector.GetActiveAthleteText)
-    .Add("1", "Lista pass", workoutMenu.ListWorkouts)
-    .Add("2", "Lägg till pass", workoutMenu.AddWorkout)
-    .Add("3", "Lägg till övning till ett pass", workoutMenu.AddExercise)
-    .Add("4", "Visa statistik för en övning", statisticsMenu.ShowExerciseStats)
-    .Add("5", "Lägg till utövare", workoutMenu.AddAthlete)
-    .Add("6", "Lista utövare", workoutMenu.ListAthletes)
-    .Add("7", "Visa ett pass", workoutMenu.ShowWorkout)
-    .Add("8", "Ta bort pass", workoutMenu.DeleteWorkout)
-    .Add("9", "Träningstyper och veckomål", trainingTypeMenu.Run)
-    .Add("10", "Veckoöversikt", statisticsMenu.ShowWeekOverview)
-    .Add("11", "Byt aktiv utövare", athleteSelector.SelectAthlete)
-    .Run();
+try
+{
+    new Menu("Träningsbok", exitLabel: "Avsluta",
+        statusText: athleteSelector.GetActiveAthleteText)
+        .Add("1", "Lista pass", workoutMenu.ListWorkouts)
+        .Add("2", "Lägg till pass", workoutMenu.AddWorkout)
+        .Add("3", "Lägg till övning till ett pass", workoutMenu.AddExercise)
+        .Add("4", "Visa statistik för en övning", statisticsMenu.ShowExerciseStats)
+        .Add("5", "Lägg till utövare", workoutMenu.AddAthlete)
+        .Add("6", "Lista utövare", workoutMenu.ListAthletes)
+        .Add("7", "Visa ett pass", workoutMenu.ShowWorkout)
+        .Add("8", "Ta bort pass", workoutMenu.DeleteWorkout)
+        .Add("9", "Träningstyper och veckomål", trainingTypeMenu.Run)
+        .Add("10", "Veckoöversikt", statisticsMenu.ShowWeekOverview)
+        .Add("11", "Byt aktiv utövare", athleteSelector.SelectAthlete)
+        .Run();
+}
+catch (EndOfStreamException)
+{
+    Console.WriteLine();
+    Console.WriteLine("Indata har avslutats. Programmet avslutas.");
+}
 
 Console.WriteLine("Hej då!");
