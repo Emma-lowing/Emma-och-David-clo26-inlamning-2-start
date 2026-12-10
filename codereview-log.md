@@ -1,3 +1,4 @@
+
 # Codereview-logg
 
 > Granskaren skriver in vad hen hittar. Gruppen skriver in hur varje sak lösts och vem som kontrollerade det.
@@ -7,7 +8,7 @@
 
 | Datum | Granskare | Granskad grupp | Beslut | Godkänd av gruppen (datum) |
 |-------|-----------|----------------|--------|----------------------------|
-| 2026-12-08 | MM | Demma (Emma och David) | Ändring begärd: R1 och R2 | |
+| 2026-12-08 | MM | Demma (Emma och David) | Ändring begärd: R1 och R2 |2026-12-10 |
 
 ## Ärenden
 
@@ -15,19 +16,19 @@ Ett ärende per fynd: `R1`, `R2`, och så vidare. Fortsätt numreringen vid näs
 
 | ID | Datum | Typ | Hittad av | Steg för att återskapa | Förväntat | Faktiskt | Status | Hur löstes det | Verifierad av |
 |----|-------|-----|-----------|------------------------|-----------|----------|--------|----------------|---------------|
-| R1 | 2026-12-08 | bugg | MM | 1. Starta programmet. 2. Välj en meny som frågar efter ett tal, till exempel `3` (lägg till övning). 3. Stäng indata (Ctrl+D, eller kör med `printf '11\n1\n3\n' \| dotnet run`). | Programmet avslutas eller slutar fråga | Samma felmeddelande skrivs utan slut (1,5 miljoner rader på 5 sekunder) | öppen | | |
+| R1 | 2026-12-08 | bugg | MM | 1. Starta programmet. 2. Välj en meny som frågar efter ett tal, till exempel `3` (lägg till övning). 3. Stäng indata (Ctrl+D, eller kör med `printf '11\n1\n3\n' \| dotnet run`). | Programmet avslutas eller slutar fråga | Samma felmeddelande skrivs utan slut (1,5 miljoner rader på 5 sekunder) | löst | `ConsoleInput.ReadText` kontrollerar om `Console.ReadLine()` returnerar null och kastar då `EndOfStreamException`. Undantaget skickas vidare från `Menu` och hanteras i `Program.cs`, där programmet avslutas kontrollerat med ett begripligt meddelande. | Emma, manuellt och med AI-stödd testning |
 | R2 | 2026-12-08 | bugg | MM | 1. Välj utövare. 2. Lägg till två pass i samma vecka, båda med längden `2147483647`. 3. Visa veckoöversikt för veckan. 4. Starta om och försök igen. | Veckoöversikten visas, eller så nekas orimliga längder vid inmatningen | `Något gick fel: Arithmetic operation resulted in an overflow.` Samma efter omstart | öppen | | |
 | R3 | 2026-12-08 | quirk | MM | 1. Lägg till en övning. 2. Skriv vikten `99999999999999999999999`. | Vikten nekas, som set och reps | Övningen sparas och visas som `99999999999999999999999,0 kg` | öppen | | |
-| R4 | 2026-12-08 | kodkvalitet | MM | Läst i `UI/Menu.cs` rad 72-75 (ej kört separat, men syns i R2) | Användaren får ett meddelande hen kan förstå | `Något gick fel: <originaltext från undantaget>` | öppen | | |
-| R5 | 2026-12-08 | kodkvalitet | MM | Läst i `Program.cs` rad 5 och 58 | `Program.cs` känner inte till vilken databas som används | `MongoException` fångas direkt i `Program.cs` | öppen | | |
-| R6 | 2026-12-08 | kodkvalitet | MM | Läst i `GoalNotifier.cs` rad 38, `StatisticsService.cs` rad 35, 51 och 70, `TrainingTypeService.cs` rad 68 (ej kört, ingen stor datamängd) | Databasen gör urvalet | Alla pass hämtas och filtreras i minnet. En fråga per träningstyp i veckoöversikten | öppen | | |
-| R7 | 2026-12-08 | kodkvalitet | MM | Läst i `TrainingTypeService.cs` rad 45-89 och `TrainingTypeMenu.cs` rad 53 (ej kört, felläge ej provat) | Borttagning är allt eller inget, och frågan säger allt som händer | Flera separata skrivningar. Frågan nämner inte att veckomål också tas bort | öppen | | |
-| R8 | 2026-12-08 | kodkvalitet | MM | Läst: `"Övrigt"` i `TrainingTypeService.cs` rad 60 och i `MongoWorkoutRepository.cs`. `10080` i `TrainingTypeService.cs` rad 94 och `TrainingTypeMenu.cs` rad 75. Max fem utövare i `MongoWorkoutRepository.cs` rad 79 | En regel på ett ställe, i rätt lager | Samma värden på flera ställen. En affärsregel i databaslagret | öppen | | |
+| R4 | 2026-12-08 | kodkvalitet | MM | Läst i `UI/Menu.cs` rad 72-75 (ej kört separat, men syns i R2) | Användaren får ett meddelande hen kan förstå | `Något gick fel: <originaltext från undantaget>` | löst | Den generella undantagshanteringen i `Menu` visar nu ett begripligt svenskt felmeddelande i stället för undantagets tekniska originaltext. Specifika användarrelaterade felmeddelanden från `ArgumentException` behålls. `EndOfStreamException` skickas vidare enligt R1. Separat teknisk loggning har inte införts för att hålla lösningen enkel. | Emma, AI-stödd testning |
+| R5 | 2026-12-08 | kodkvalitet | MM | Läst i `Program.cs` rad 5 och 58 | `Program.cs` känner inte till vilken databas som används | `MongoException` fångas direkt i `Program.cs` | löst | Databasspecifik felhantering har flyttats till `RepositoryFactory`. Relevanta undantag omvandlas till `InvalidOperationException` med begripliga svenska meddelanden och originalundantaget som `InnerException`. `Program.cs` behöver inte längre importera MongoDB.Driver eller känna till MongoDB:s undantagstyper. Ingen ny undantagsklass infördes enligt KISS. Ett felaktigt anslutningsformat kan ge det allmänna databasmeddelandet i stället för det mer specifika formatmeddelandet. Detta accepteras eftersom programmet fortfarande avslutas kontrollerat utan att visa teknisk undantagstext i det testade fallet. | Emma, AI-stödd testning mot MongoDB och isolerade tester |
+| R6 | 2026-12-08 | kodkvalitet | MM | Läst i `GoalNotifier.cs` rad 38, `StatisticsService.cs` rad 35, 51 och 70, `TrainingTypeService.cs` rad 68 (ej kört, ingen stor datamängd) | Databasen gör urvalet | Alla pass hämtas och filtreras i minnet. En fråga per träningstyp i veckoöversikten | öppen | Emma har lagt till sex riktade metoder i `IWorkoutRepository` och implementerat dem i `MongoWorkoutRepository`. Metoderna möjliggör filtrering av pass efter utövare, träningstyp och vecka, hämtning av veckomål efter utövare eller träningstyp samt kontroll av tidigare målmeddelanden. Filtreringen utförs i databasen. `TrainingTypeService` använder nu de riktade metoderna vid borttagning av träningstyper. Anpassning av `StatisticsService` och `GoalNotifier` återstår och hanteras av David. | Emmas del verifierad genom AI-stödd testning mot MongoDB |
+| R7 | 2026-12-08 | kodkvalitet | MM | Läst i `TrainingTypeService.cs` rad 45-89 och `TrainingTypeMenu.cs` rad 53 (ej kört, felläge ej provat) | Borttagning är allt eller inget, och frågan säger allt som händer | Flera separata skrivningar. Frågan nämner inte att veckomål också tas bort | accepterat | Bekräftelsefrågan informerar nu om att passen flyttas till Övrigt och att tillhörande veckomål och målmeddelanden tas bort. Vi har valt att inte införa databastransaktioner eftersom MongoDB-transaktioner kräver en replica set- eller sharded cluster-konfiguration. Det skulle öka komplexiteten i vår mindre konsolapplikation och dess databasmiljö. Vi accepterar därför risken för delvis genomförd borttagning om ett databasfel uppstår mitt i operationen. Normala borttagningsflöden har testats, men avbrott mitt i operationen har inte testats. | Emma, AI-stödd testning mot MongoDB |
+| R8 | 2026-12-08 | kodkvalitet | MM | Läst: `"Övrigt"` i `TrainingTypeService.cs` rad 60 och i `MongoWorkoutRepository.cs`. `10080` i `TrainingTypeService.cs` rad 94 och `TrainingTypeMenu.cs` rad 75. Max fem utövare i `MongoWorkoutRepository.cs` rad 79 | En regel på ett ställe, i rätt lager | Samma värden på flera ställen. En affärsregel i databaslagret | accepterat | Gemensamma konstanter har införts i modellerna: `TrainingType.OtherName`, `WeeklyGoal.MaxMinutes` och `Athlete.MaxCount`. Berörda klasser använder nu dessa i stället för hårdkodade värden. Maximal veckotid uttrycks som `7 * 24 * 60` för att tydliggöra betydelsen. Kontrollen av maximalt antal utövare ligger fortfarande i repository, men själva gränsvärdet definieras i modellen. Vi har valt att inte skapa en separat utövarservice enbart för denna kontroll, enligt KISS. Vi är medvetna om att detta inte helt löser ansvarsuppdelningen mellan affärslogik och databaslager. Samtidiga registreringar har inte testats och kontrollen är inte atomär. | Emma, AI-stödd testning mot MongoDB |
 | R9 | 2026-12-08 | quirk | MM | 1. Lägg till utövare `Bo` utan efternamn. 2. Lista utövare. | `Bo` | `Bo ` (blanksteg efter), och namnet byggs på tre ställen: `WorkoutMenu.cs` rad 129 och 179, `AthleteSelector.cs` rad 39 | öppen | | |
-| R10 | 2026-12-08 | kodkvalitet | MM | Läst: `InMemoryWorkoutRepository.cs` och `MongoWorkoutRepository.cs` rad 237 | Tydligt vad som körs och bara en kopia av seed-datan | Två kopior av seed-datan. InMemory används inte av `Program.cs` | öppen | | |
-| R11 | 2026-12-08 | kodkvalitet | MM | Läst i `IWorkoutRepository.cs` (20 metoder, fem sorters data) | Klasser ser bara det de behöver | `GoalNotifier` får tillgång till allt | öppen | | |
-| R12 | 2026-12-08 | quirk | MM | 1. Sätt `DB_CONNECTION` till en port där ingen databas lyssnar. 2. Starta programmet. | En text som säger att programmet försöker ansluta | Tomt i cirka 30 sekunder, sedan rätt felmeddelande | öppen | | |
-| R13 | 2026-12-08 | dokument | MM | 1. Skriv bokstäver vid "Längd i minuter". 2. Lista ett pass med en övning. 3. Läs `GRUPP.md` rad 56. | Begripligt meddelande, `1 övning` och inga kvarlämnade instruktioner | `Skriv ett heltal mellan 1 och 2147483647.`, `(1 övningar)` och en instruktion ("Antalen ska uppdateras …") i `GRUPP.md` | öppen | | |
+| R10 | 2026-12-08 | kodkvalitet | MM | Läst: `InMemoryWorkoutRepository.cs` och `MongoWorkoutRepository.cs` rad 237 | Tydligt vad som körs och bara en kopia av seed-datan | Två kopior av seed-datan. InMemory används inte av `Program.cs` | löst | `InMemoryWorkoutRepository.cs` har tagits bort eftersom implementationen inte används. MongoDB är den valda databasen och den enda kvarvarande repository-implementationen. Därmed försvinner även den dubblerade seed-datan och behovet av att underhålla en oanvänd implementation. | Emma, bygge och AI-stödd regressionstestning |
+| R11 | 2026-12-08 | kodkvalitet | MM | Läst i `IWorkoutRepository.cs` (20 metoder, fem sorters data) | Klasser ser bara det de behöver | `GoalNotifier` får tillgång till allt | accepterat | Vi håller med om att mindre, mer specialiserade interface skulle följa Interface Segregation Principle (ISP) bättre. Vi har ändå valt att behålla ett gemensamt repository-interface enligt KISS eftersom applikationen är relativt liten och använder en gemensam databasimplementation. En uppdelning skulle innebära fler interface och mer omfattande förändringar av befintlig kod. Vi är medvetna om att klasserna får tillgång till fler metoder än de behöver och att testdubblar blir mer omfattande. Efter R6 innehåller interfacet dessutom sex nya riktade metoder. Vid fortsatt utveckling av en större applikation skulle en uppdelning vara lämplig. | Emma, bedömning av arkitektur och kodkvalitet |
+| R12 | 2026-12-08 | quirk | MM | 1. Sätt `DB_CONNECTION` till en port där ingen databas lyssnar. 2. Starta programmet. | En text som säger att programmet försöker ansluta | Tomt i cirka 30 sekunder, sedan rätt felmeddelande | löst | `Program.cs` skriver nu ut "Ansluter till databasen..." innan `factory.Create` anropas. Användaren får därmed direkt återkoppling även om anslutningen tar tid eller misslyckas. Tidigare felhantering behålls. | Emma, AI-stödd testning mot MongoDB |
+| R13 | 2026-12-08 | dokument | MM | 1. Skriv bokstäver vid "Längd i minuter". 2. Lista ett pass med en övning. 3. Läs `GRUPP.md` rad 56. | Begripligt meddelande, `1 övning` och inga kvarlämnade instruktioner | `Skriv ett heltal mellan 1 och 2147483647.`, `(1 övningar)` och en instruktion ("Antalen ska uppdateras …") i `GRUPP.md` | öppen | Emma har ändrat `ConsoleInput.ReadInt` så att felmeddelandet anpassas efter om metoden har en minimigräns, maximigräns, båda gränserna eller inga uttryckliga gränser. Valideringslogiken är oförändrad. Singular/plural för antal övningar och den kvarvarande instruktionen i `GRUPP.md` hanteras av David. | Emmas del verifierad genom AI-stödd testning |
 
 **Typer:** bugg (fel enligt kraven), quirk (fungerar men oväntat), krångel (verktyg, miljö, databas), dokument (README, UML, logg), kodkvalitet (SRP, DRY, namn, kommentarer).
 **Status:** öppen, löst, accepterat (skriv varför).
@@ -57,3 +58,49 @@ Miljö: .NET 10 SDK, MongoDB 8.0 i Docker (tom databas, ovanlig port), connectio
 | T17 | 2026-12-08 | MM | Indata tar slut mitt i en fråga | Programmet avslutas | Fel, se R1 |
 | T18 | 2026-12-08 | MM | Två pass på `2147483647` minuter, veckoöversikt | Översikten visas | Fel, se R2 |
 | T19 | 2026-12-08 | MM | Vikt `99999999999999999999999` | Nekas | Fel, se R3 |
+| T20 | 2026-12-10 | Emma | R1: Avslutad indata i huvudmeny, undermeny och vid registrering. Även tom och ogiltig inmatning samt normal avslutning. | Programmet avslutas kontrollerat vid EOF. Övrig inmatning fungerar som tidigare. | OK |
+| T21 | 2026-12-10 | Emma med AI-stöd | R4: Framkallade undantag i menyerna. | Begripliga felmeddelanden, inga råa tekniska felmeddelanden vid generella undantag. EOF skickas vidare. | OK |
+| T22 | 2026-12-10 | Emma med AI-stöd | R5: Giltig anslutning, saknad eller tom inställning, saknat databasnamn, felaktig anslutning och otillgänglig server. | Kontrollerad start eller kontrollerad avslutning med begripligt meddelande. | OK med accepterad avvikelse för felaktigt anslutningsformat |
+| T23 | 2026-12-10 | Emma med AI-stöd | R6: Samtliga sex nya repository-metoder mot MongoDB, inklusive veckogränser över årsskifte och filtrering efter utövare och träningstyp. | Endast relevanta dokument hämtas. Start- och slutdatum inkluderas. | OK för Emmas del |
+| T24 | 2026-12-10 | Emma med AI-stöd | R6 och R7: Borttagning av träningstyp, flytt av pass, borttagning av relaterade veckomål och målmeddelanden. | Endast berörda dokument ändras eller tas bort. Passens övriga information bevaras. | OK |
+| T25 | 2026-12-10 | Emma med AI-stöd | R7: Bekräftelsetext, nekad borttagning, ogiltiga svar, bekräftad borttagning och EOF. | Användaren informeras om konsekvenserna. Ingen borttagning sker utan bekräftelse. | OK |
+| T26 | 2026-12-10 | Emma med AI-stöd | R8: Konstanter, skyddad träningstyp, seedning, veckomålens gränsvärden och maximalt antal utövare. | Reglerna används konsekvent. Giltiga värden accepteras och ogiltiga nekas. | OK |
+| T27 | 2026-12-10 | Emma med AI-stöd | R8: Läsning av befintliga data efter införandet av konstanter. | Befintliga dokument kan läsas utan förändrad datastruktur. | OK |
+| T28 | 2026-12-10 | Emma med AI-stöd | R10: Bygge, start och seedning efter borttagning av InMemory-implementationen. | Projektet fungerar med MongoDB utan beroende av InMemory. | OK |
+| T29 | 2026-12-10 | Emma med AI-stöd | R12: Lyckad och misslyckad databasanslutning samt ordningen på startmeddelanden. | Anslutningsmeddelandet visas innan anslutningen är färdig. | OK, 7 av 7 kontroller |
+| T30 | 2026-12-10 | Emma med AI-stöd | R13: Samtliga fyra gränskombinationer i ReadInt, ogiltig inmatning, gränsvärden, heltalsöverflöde och EOF. Jämförelse med tidigare version. | Anpassade felmeddelanden och oförändrad validering. | OK, 71 av 71 kontroller |
+| T31 | 2026-12-10 | Emma med AI-stöd | Slutlig regressionstestning av R1, R4, R5, Emmas del av R6, R7, R8 och R10. | Tidigare fungerande funktioner fortsätter fungera efter ändringarna. | OK, 101 av 101 kontroller |
+
+## Sammanfattning av Emmas testning efter kodgranskningen
+
+Datum: 2026-12-10.
+
+Testningen genomfördes manuellt och med hjälp av AI. Den avslutande testomgången genomfördes på den senaste sparade lokala versionen.
+
+| Testgrupp | Godkända | Underkända |
+|-----------|-----------|------------|
+| R12 – anslutningsmeddelande | 7 | 0 |
+| R13 – ReadInt | 71 | 0 |
+| Tidigare regressionstester inom Emmas del | 101 | 0 |
+| **Totalt** | **179** | **0** |
+
+Projektet byggdes med 0 fel och 0 varningar.
+
+Databasrelaterade funktioner testades mot riktig MongoDB i isolerade testdatabaser. Inmatningsvalidering och framkallade menyundantag testades även isolerat.
+
+Vid testning av R12 visades anslutningsmeddelandet efter cirka 119 ms, medan programmet fortfarande väntade på anslutningen. Det aktuella timeoutförsöket avslutades efter cirka 3,83 sekunder med korrekt felmeddelande.
+
+Testningen av R13 visade att valideringsresultaten var oförändrade jämfört med versionen före ändringen.
+
+Samtliga sex testdatabaser raderades efter sluttestningen. Befintlig databas och user-secrets användes inte. De 33 kontrollerade käll- och projektfilerna var oförändrade under testningen.
+
+### Kvarstående begränsningar och avgränsningar
+
+- R5: Felaktigt anslutningsformat kan ge ett allmänt databasmeddelande i stället för ett formatspecifikt meddelande.
+- R5: Den generella hanteringen av InvalidOperationException i Program.cs innebär att oväntade undantag av denna typ potentiellt kan visa annan originaltext än de avsedda meddelandena.
+- R7: Borttagning av träningstyper sker utan transaktioner. Avbrott mitt i borttagningen har inte testats.
+- R8: Kontrollen av maximalt antal utövare ligger kvar i repository. Samtidiga registreringar har inte testats.
+- R11: Det gemensamma repository-interfacet har medvetet behållits.
+- R2, R3, R9 samt Davids återstående delar av R6 och R13 ingick inte i Emmas avslutande testning.
+
+Inga nya avvikelser upptäcktes under sluttestningen.
