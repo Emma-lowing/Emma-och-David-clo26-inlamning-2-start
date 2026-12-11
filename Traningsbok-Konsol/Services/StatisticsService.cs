@@ -33,6 +33,7 @@ public class StatisticsService : IStatisticsService
         DateOnly end = date.EndOfWeek();
 
         var workouts = _repository.GetWorkoutsByWeek(athleteId, start, end);
+        var weeklyGoals = _repository.GetWeeklyGoalsByAthlete(athleteId);
 
         var minutesPerType = _repository.GetAllTrainingTypes()
             .Select(type => new TrainingTypeMinutes
@@ -43,8 +44,8 @@ public class StatisticsService : IStatisticsService
             .Where(w => w.TrainingTypeId == type.Id)
             .Sum(w => (long)w.TimeInMinutes),
 
-                GoalMinutes = _repository
-            .GetWeeklyGoal(athleteId, type.Id)?.TargetMinutes
+                GoalMinutes = weeklyGoals
+            .FirstOrDefault(g => g.TrainingTypeId == type.Id)?.TargetMinutes
             })
             .Where(row => row.Minutes > 0 || row.GoalMinutes.HasValue)
             .ToList();
