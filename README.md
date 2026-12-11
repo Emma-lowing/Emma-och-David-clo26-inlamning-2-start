@@ -112,6 +112,8 @@ Programmet visar även automatiska målmeddelanden när en utövare uppnår 80 e
 
 Veckomålen är återkommande och gäller per utövare och träningstyp.
 
+Vid registrering accepteras passlängder mellan 1 och 1440 minuter och vikter mellan 0 och 1000 kg. Listan över träningspass använder korrekt singular och plural för antal övningar.
+
 ## Menyflöde
 
 ```mermaid
@@ -181,7 +183,7 @@ Gemensamma funktioner återanvänds i stället för att samma logik skrivs på f
 
 Exempel är formatering av vikt och tid, validering av inmatning och hantering av veckans start och slut.
 
-Efter kodgranskningen har vi även samlat gemensamma regler i modellernas konstanter: `TrainingType.OtherName`, `WeeklyGoal.MaxMinutes` och `Athlete.MaxCount`. Detta minskar risken för att samma regel definieras med olika värden på flera ställen.
+Efter kodgranskningen har vi även samlat gemensamma regler i modellernas konstanter: `TrainingType.OtherName`, `WeeklyGoal.MaxMinutes`, `Athlete.MaxCount`, `Workout.MaxMinutes` och `Exercise.MaxWeight`. Namnformatering återanvänds genom `Athlete.GetFullName()`. Detta minskar risken för att samma regel definieras med olika värden på flera ställen.
 
 ### Dependency Injection
 
@@ -204,9 +206,11 @@ classDiagram
         +int Id
         +string FirstName
         +string LastName
+        +GetFullName() string
     }
 
     class Workout {
+        +int MaxMinutes$
         +int Id
         +DateOnly Date
         +int TrainingTypeId
@@ -217,6 +221,7 @@ classDiagram
     }
 
     class Exercise {
+        +decimal MaxWeight$
         +int Id
         +string Name
         +int Sets
@@ -251,13 +256,13 @@ classDiagram
         +int Year
         +int Week
         +int WorkoutCount
-        +int TotalMinutes
+        +long TotalMinutes
         +List~TrainingTypeMinutes~ MinutesPerType
     }
 
     class TrainingTypeMinutes {
         +string TrainingTypeName
-        +int Minutes
+        +long Minutes
         +int? GoalMinutes
         +double? GoalPercentage
     }
@@ -308,7 +313,7 @@ Streckade pilar representerar beroenden. WeekOverview och ExerciseStats beräkna
 
 Counter är en teknisk modell som används för att generera unika heltals-ID.
 
-MaxCount, OtherName och MaxMinutes är konstanter som tillhör respektive klass. De representerar gemensamma regler i applikationen och lagras inte som fält i databasen.
+MaxCount, OtherName, MaxMinutes och Exercise.MaxWeight är konstanter som tillhör respektive klass. De representerar gemensamma regler i applikationen och lagras inte som fält i databasen.
 
 ## Databasstruktur
 
@@ -376,7 +381,7 @@ Nackdelen är att vi behöver egen kod för ID-generering och en extra collectio
 | Workout | Type | Tas bort | Ersätts med TrainingTypeId för att undvika duplicerade namn. |
 | Workout | TrainingTypeId | Läggs till | Kopplar passet till en träningstyp. |
 | Workout | Exercises | Behålls | Innehåller passets övningar. |
-| Workout | TimeInMinutes | Läggs till | Behövs för träningslängd, statistik och veckomål. |
+| Workout | TimeInMinutes | Läggs till | Behövs för träningslängd, statistik och veckomål. Vid inmatning gäller 1–1440 minuter. |
 | Workout | Note | Läggs till | Ger möjlighet att skriva en frivillig anteckning. |
 | Workout | AthleteId | Läggs till | Kopplar träningspasset till rätt utövare. |
 
@@ -388,7 +393,7 @@ Nackdelen är att vi behöver egen kod för ID-generering och en extra collectio
 | Exercise | Name | Behålls | Anger vilken övning som utförts. |
 | Exercise | Sets | Behålls | Behövs för registrering och statistik. |
 | Exercise | Reps | Behålls | Anger antal repetitioner. |
-| Exercise | Weight | Behålls | Behövs för viktregistrering och utvecklingsstatistik. |
+| Exercise | Weight | Behålls | Behövs för viktregistrering och utvecklingsstatistik. Vid inmatning gäller 0–1000 kg. |
 
 ### Träningstyper
 
@@ -433,10 +438,10 @@ Dessa modeller används för presentation av statistik och behöver inte lagras 
 | WeekOverview | Year | Används | Anger vilket år statistiken gäller. |
 | WeekOverview | Week | Används | Anger vilken vecka statistiken gäller. |
 | WeekOverview | WorkoutCount | Används | Visar antal träningspass. |
-| WeekOverview | TotalMinutes | Används | Visar total träningstid. |
+| WeekOverview | TotalMinutes | Används | Visar total träningstid som long för att undvika overflow. |
 | WeekOverview | MinutesPerType | Används | Innehåller statistik per träningstyp. |
 | TrainingTypeMinutes | TrainingTypeName | Används | Visar träningstypens namn. |
-| TrainingTypeMinutes | Minutes | Används | Visar träningstid för typen. |
+| TrainingTypeMinutes | Minutes | Används | Visar träningstid för typen som long för att undvika overflow. |
 | TrainingTypeMinutes | GoalMinutes | Används | Visar eventuellt veckomål. |
 | TrainingTypeMinutes | GoalPercentage | Läggs till | Beräknar hur stor andel av veckomålet som har uppnåtts. |
 | ExerciseStats | ExerciseName | Används | Anger vilken övning statistiken gäller. |
@@ -470,6 +475,8 @@ Det gör att databasimplementationen kan ändras utan att alla menyer och servic
 En nackdel är att mönstret innebär fler klasser och mer kod än om databasanrop hade skrivits direkt i menyerna.
 
 Efter kodgranskningen har repositoryt kompletterats med riktade metoder för hämtning av träningspass och veckomål samt kontroll av tidigare målmeddelanden. Dessa metoder gör det möjligt att låta databasen filtrera informationen i stället för att först hämta alla dokument och sedan filtrera dem i applikationen.
+
+StatisticsService använder GetWorkoutsByWeek, GetWorkoutsByAthlete och GetWeeklyGoalsByAthlete. GoalNotifier använder GetWorkoutsByWeek vid summering av träningstid. Veckomålen för utövaren hämtas en gång i veckoöversikten i stället för en gång per träningstyp.
 
 ### Factory
 
@@ -586,7 +593,7 @@ public string FormatDuration(int minutes)
 public string FormatWeight(decimal weight)
     => weight.ToWeightText();
 
-public string FormatDuration(int minutes)
+public string FormatDuration(long minutes)
     => minutes.ToTrainingTime();
 ```
 
@@ -635,6 +642,21 @@ Duplicerad kod ersattes med en gemensam metod enligt DRY-principen. Uppslagninge
 
 **Spårbarhet:** Förändringen genomfördes i commit `d90320e`.
 
+### 5. Gemensam namnformatering (R9)
+
+**Före:** Namnet byggdes på flera ställen med `$"{athlete.FirstName} {athlete.LastName}"`.
+
+**Efter:** Menyerna använder `athlete.GetFullName()`.
+
+```csharp
+public string GetFullName()
+{
+    return $"{FirstName} {LastName}".Trim();
+}
+```
+
+**Varför blev det bättre?** Namnformateringen finns på ett ställe enligt DRY och överflödiga blanksteg undviks när efternamn saknas.
+
 ## Testning
 
 Under utvecklingen har vi bland annat testat:
@@ -667,7 +689,23 @@ Efter lärarens kodgranskning genomfördes ytterligare tester av de åtgärdade 
 
 Databasrelaterade funktioner testades mot riktig MongoDB i isolerade testdatabaser. Testresultat, kvarstående begränsningar och motiveringar till arkitekturbeslut dokumenteras i codereview-log.md.
 
+David genomförde manuella kompletteringstester den 10–11 december 2026:
+
+| Ärende | Kontroll | Resultat |
+|---|---|---|
+| R2 | Passlängdens gränsvärden, summering av två extrema befintliga pass i separat testdatabas och målmeddelanden | Godkänt |
+| R3 | Viktgränser, ogiltig inmatning och giltiga decimalvärden | Godkänt |
+| R6 | Veckoöversikt, övningsstatistik och målmeddelanden med riktade repositorymetoder samt veckomål utan pass | Godkänt |
+| R9 | Namnvisning med och utan efternamn | Godkänt |
+| R13 | Utskrift av 0, 1, 2 och 3 övningar samt kontroll av Kanban-status | Godkänt |
+
+Summering av träningstid använder long i StatisticsService och GoalNotifier. Resultatmodeller och tidsformatering har anpassats till long. Gränsvärdena för passlängd och vikt är valda av gruppen för att begränsa orimlig inmatning.
+
+Davids tester redovisas separat från Emmas 179 kontroller, som inte har körts om i sin helhet efter Davids ändringar. Antalet databasanrop har inte mätts separat.
+
 ## Granskning
+
+Lärarens kodgranskning har genomförts och åtgärderna dokumenteras i codereview-log.md. Granskning från en annan grupp är ännu inte verifierad.
 
 - Granskningsnotis: [GRANSKNINGSNOTIS.md](GRANSKNINGSNOTIS.md)
 - Testlogg: [peer_review_log.md](peer_review_log.md)
@@ -695,6 +733,7 @@ arbetsfördelning, implementation, granskning och testning.
 | ChatGPT | Dokumentationsstöd | README-filerna i Traningsbok-Konsol samt Models, Data, Services och UI | AI tog fram ersättningstexter utifrån projektets kod. Emma gick igenom och lade in texterna. |
 | ChatGPT | Analys av lärarens kodgranskning, kodförslag och dokumentation | R1, R4, R5, R6, R7, R8, R10, R11, R12 och R13 samt codereview-log.md och README.md | AI tog fram kodförslag, förklaringar och dokumentation. Emma diskuterade alternativa lösningar, tog ställning till förslagen, integrerade kodändringarna och gick igenom dokumentationen. |
 | OpenAI Codex | Testning efter kodgranskningen | Emmas åtgärdade granskningsärenden | Codex genomförde automatiserade och isolerade tester samt tester mot MongoDB. Emma gick igenom testresultaten och bedömde kvarstående begränsningar. |
+| ChatGPT | Kodförslag, felsökning, testvägledning och dokumentation efter lärarens granskning | Davids delar av R2, R3, R6, R9 och R13 samt grupp- och granskningsdokumentationen | David har integrerat kodförslagen, byggt projektet och genomfört manuella tester. AI har även tagit fram uppdaterade dokumenttexter som David lagt in i projektet. |
 
 AI har fungerat som ett stöd i utvecklings- och lärandeprocessen,
 bland annat genom att förklara tekniska koncept, diskutera

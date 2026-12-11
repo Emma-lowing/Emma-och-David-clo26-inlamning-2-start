@@ -5,8 +5,8 @@
 | Fält | Värde |
 |------|-------|
 | Granskad grupp (ni) | Emma och David |
-| Granskare (grupp, personer) | Kompletteras gemensamt |
-| Datum för granskningen | Kompletteras gemensamt |
+| Granskare (grupp, personer) | Ingen annan grupp bekräftad |
+| Datum för granskningen | Ej verifierat |
 | Granskaren har bjudits in som medarbetare | Ej verifierat |
 | Granskningen klar och godkänd av den granskade gruppen | Ej verifierat |
 
@@ -299,7 +299,7 @@ Build kördes också på commit 4aff7e1 med resultatet **0 fel och 0 varningar**
 - Den breda funktionskontrollen genomfördes på d90320e. Efter ändringarna i Program.cs och MongoWorkoutRepository kördes de sju riktade kontrollerna på 4aff7e1.
 - Docker var inte åtkomligt i Codex testmiljö. Därför användes en separat lokal MongoDB-process.
 - Gruppens gemensamma kodgenomgång redovisas nedan. En kodgenomgång är inte samma sak som en gemensam manuell sluttestning.
-- Läraren ska genomföra den externa granskningen eftersom ingen annan grupp kunde granska projektet. AI-kontrollen ersätter inte lärarens granskning.
+- Marcus har genomfört en separat lärargranskning. Ingen granskning av en annan grupp har bekräftats. AI-kontrollen ersätter inte en sådan granskning.
 
 ---
 
@@ -318,6 +318,24 @@ Genomgången kompletterar de manuella och automatiserade tester som redovisas i 
 
 ---
 
+## Komplettering efter lärarens kodgranskning – 10–11 december 2026
+
+Marcus granskade projektet den 8 december. Ärendena R1–R13 och tillhörande tester redovisas i `codereview-log.md`. Gruppens tidigare ärenden P1–P12 behålls oförändrade.
+
+Emma genomförde 179 godkända kontroller av sina ändringar den 10 december. David genomförde därefter manuella tester av sina ändringar mot MongoDB.
+
+| Ärende | Åtgärd och verifiering | Resultat |
+|---|---|---|
+| R2 | Maximal passlängd 1440 minuter och summering med long. Två befintliga pass på 2147483647 minuter testades i en separat testdatabas utan overflow. | Godkänt |
+| R3 | Maximal vikt 1000 kg. Ogiltiga värden nekades och 0, 62,5 och 1000 kg accepterades. | Godkänt |
+| R6 | Riktade repositorymetoder för pass och veckomål. Veckoöversikt, övningsstatistik och målmeddelanden kontrollerades. | Godkänt |
+| R9 | Gemensam namnformatering med GetFullName(). Namn med och utan efternamn kontrollerades. | Godkänt |
+| R13 | Korrekt singular och plural för 0–3 övningar samt uppdaterad Kanban-status i GRUPP.md. | Godkänt |
+
+Antalet databasanrop har inte mätts separat. Emmas 179 kontroller har inte körts om i sin helhet efter Davids ändringar. Lärargranskningen och gruppens egna tester redovisas separat från eventuell granskning av en annan grupp.
+
+---
+
 ## Sammanfattning
 
 - Antal ärenden totalt: 12
@@ -325,7 +343,7 @@ Genomgången kompletterar de manuella och automatiserade tester som redovisas i 
 - Antal öppna: 0
 - Antal accepterade: 0
 
-Sammanfattningen gäller de registrerade ärendena P1–P12. Lärarens granskning återstår och redovisas separat när den har genomförts.
+Sammanfattningen gäller de registrerade ärendena P1–P12. Lärarens granskning genomfördes den 8 december 2026 och redovisas separat i codereview.md och codereview-log.md. Granskning av en annan grupp är fortfarande inte bekräftad.
 
 ### Vad tog tid och vad skulle vi göra annorlunda nästa gång?
 

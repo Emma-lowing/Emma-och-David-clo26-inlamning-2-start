@@ -32,11 +32,8 @@ public class StatisticsService : IStatisticsService
         DateOnly start = date.StartOfWeek();
         DateOnly end = date.EndOfWeek();
 
-        var workouts = _repository.GetAllWorkouts()
-            .Where(w => w.AthleteId == athleteId
-                && w.Date >= start
-                && w.Date <= end)
-            .ToList();
+        var workouts = _repository.GetWorkoutsByWeek(athleteId, start, end);
+        var weeklyGoals = _repository.GetWeeklyGoalsByAthlete(athleteId);
 
         var minutesPerType = _repository.GetAllTrainingTypes()
             .Select(type => new TrainingTypeMinutes
@@ -45,10 +42,10 @@ public class StatisticsService : IStatisticsService
 
                 Minutes = workouts
             .Where(w => w.TrainingTypeId == type.Id)
-            .Sum(w => w.TimeInMinutes),
+            .Sum(w => (long)w.TimeInMinutes),
 
-                GoalMinutes = _repository
-            .GetWeeklyGoal(athleteId, type.Id)?.TargetMinutes
+                GoalMinutes = weeklyGoals
+            .FirstOrDefault(g => g.TrainingTypeId == type.Id)?.TargetMinutes
             })
             .Where(row => row.Minutes > 0 || row.GoalMinutes.HasValue)
             .ToList();
@@ -60,15 +57,14 @@ public class StatisticsService : IStatisticsService
             Year = year,
             Week = weekNumber,
             WorkoutCount = workouts.Count,
-            TotalMinutes = workouts.Sum(w => w.TimeInMinutes),
+            TotalMinutes = workouts.Sum(w => (long)w.TimeInMinutes),
             MinutesPerType = minutesPerType
         };
     }
 
     public ExerciseStats GetExerciseStats(int athleteId, string exerciseName)
     {
-        var exercises = _repository.GetAllWorkouts()
-            .Where(w => w.AthleteId == athleteId)
+        var exercises = _repository.GetWorkoutsByAthlete(athleteId)
             .SelectMany(w => w.Exercises)
             .Where(e => string.Equals(e.Name, exerciseName,
                 StringComparison.OrdinalIgnoreCase))

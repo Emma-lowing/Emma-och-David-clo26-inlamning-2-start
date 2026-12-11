@@ -15,7 +15,7 @@
 | Namn            | Roll i gruppen                                | Ansvar i koden                                                                                                                                                                                         |
 | --------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Emma Löwing | Emma-lowing | MongoWorkoutRepository, RepositoryFactory, IRepositoryFactory, Counter, träningsregistrering i WorkoutMenu, hantering av egna träningstyper och felhantering vid uppstart. Efter lärarens kodgranskning har Emma även arbetat med R1, R4, R5, R6, R7, R8, R10, R11, R12 och R13 enligt arbetsfördelningen i codereview-log.md. | Har arbetat med README, GRUPP.md, GRANSKNINGSNOTIS.md, peer_review_log.md, codereview.md och codereview-log.md samt dokumentation av databasval, datalagring och testresultat. |
-| David Sundkvist | Statistik, träningsmål och användargränssnitt | Konsolmenyer, navigering, veckoöversikt, veckoberäkningar, övningsstatistik, veckomål, målmeddelanden samt gemensamma metoder för formatering och validering.                                          |
+| David Sundkvist | DavidSundkvist | StatisticsService, GoalNotifier, veckomål, konsolmenyer, AthleteSession, AthleteSelector, datum- och formateringshjälp samt Observer-integrationen tillsammans med Emma. Efter lärarens kodgranskning har David åtgärdat R2, R3, R6, R9 och R13. | Har arbetat med README, GRUPP.md, GRANSKNINGSNOTIS.md, peer_review_log.md och codereview-log.md samt dokumentation av arkitektur, designmönster, refactoring och testresultat. |
 
 Båda ansvarar gemensamt för datamodellen, UML-diagrammet, arkitekturen, val av designmönster, integration, testning, refactoring, kodgranskning och dokumentation.
 
@@ -45,7 +45,7 @@ Ansvarsområdena beskriver huvudsakliga bidrag. Gemensamma filer har samordnats 
 
 ## Kanban-status vid inlämning
 
-Senast verifierade status den 8 december 2026, före de sista dokumentationskompletteringarna:
+Senast verifierade status den 10 december 2026:
 
 - **Antal kort i Klart (Done):** 26
 - **Antal kort i Att göra (Backlog):** 2
@@ -53,4 +53,4 @@ Senast verifierade status den 8 december 2026, före de sista dokumentationskomp
 - **Antal kort i Testning:** 0
 - **Antal kort i Granskning:** 0
 
-Antalen ska uppdateras till den faktiska statusen när projektet lämnas in.
+
