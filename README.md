@@ -701,11 +701,15 @@ Summering av träningstid använder long i StatisticsService och GoalNotifier. R
 
 Efter lärarens andra kodgranskning genomförde Emma och David gemensamt de återstående obligatoriska kompletteringarna på Emmas dator. Projektet byggdes utan fel och kompletterande manuella tester genomfördes mot MongoDB. Story 3 testades med omstart för att säkerställa att målmeddelandet vid 81 procent inte upprepas.
 
-De kompletterande testerna dokumenteras som T44–T48 i codereview-log.md. Tidigare testresultat avser respektive tidigare version och har inte körts om i sin helhet.
+De kompletterande testerna efter lärarens andra kodgranskning dokumenteras som T44–T48 i codereview-log.md. Efter ytterligare en AI-granskning förbättrades felhanteringen i Menu.cs och kommentarerna i IWorkoutRepository.cs översattes till svenska. Dessa ändringar verifierades genom bygge och manuell testning enligt T49–T52.
+
+Tidigare testresultat avser respektive tidigare version och har inte körts om i sin helhet.
 
 ## Granskning
 
 Lärarens båda kodgranskningar har genomförts och åtgärderna dokumenteras i codereview-log.md. Läraren har bekräftat att hans kodgranskning räknas som peer review. Samtliga obligatoriska kompletteringar efter den andra kodgranskningen har genomförts och testats.
+
+Både Emma och David har godkänt granskningarna. Lärarens slutliga bedömning av den nya inlämningen återstår.
 
 - Granskningsnotis: [GRANSKNINGSNOTIS.md](GRANSKNINGSNOTIS.md)
 - Testlogg: [peer_review_log.md](peer_review_log.md)
@@ -735,6 +739,7 @@ arbetsfördelning, implementation, granskning och testning.
 | OpenAI Codex | Testning efter kodgranskningen | Emmas åtgärdade granskningsärenden | Codex genomförde automatiserade och isolerade tester samt tester mot MongoDB. Emma gick igenom testresultaten och bedömde kvarstående begränsningar. |
 | ChatGPT | Kodförslag, felsökning, testvägledning och dokumentation efter lärarens granskning | Davids delar av R2, R3, R6, R9 och R13 samt grupp- och granskningsdokumentationen | David har integrerat kodförslagen, byggt projektet och genomfört manuella tester. AI har även tagit fram uppdaterade dokumenttexter som David lagt in i projektet. |
 | ChatGPT | Kodförslag, felsökning, testvägledning och dokumentation efter lärarens andra kodgranskning | R14–R18, kompletterande tester och projektdokumentation | Emma och David har gemensamt genomfört kompletteringarna på Emmas dator, granskat kodförslagen, byggt projektet och testat funktionaliteten. AI har även använts som stöd vid uppdatering av dokumentationen. |
+| ChatGPT | Avslutande kodgranskning, kodförslag, testvägledning och dokumentationsstöd | R19–R20, Menu.cs, IWorkoutRepository.cs och granskningsdokumentationen | Emma har granskat AI:s förslag, genomfört kodändringarna, byggt projektet och testat felhanteringen vid databasavbrott. Dokumentationen har uppdaterats utifrån genomförda ändringar och tester. |
 
 AI har fungerat som ett stöd i utvecklings- och lärandeprocessen,
 bland annat genom att förklara tekniska koncept, diskutera
