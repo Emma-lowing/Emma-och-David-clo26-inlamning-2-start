@@ -30,7 +30,6 @@ public interface IWorkoutRepository
     void DeleteTrainingType(int id);
 
     // Weekly goals
-    List<WeeklyGoal> GetAllWeeklyGoals();
     List<WeeklyGoal> GetWeeklyGoalsByTrainingType(int trainingTypeId);
     List<WeeklyGoal> GetWeeklyGoalsByAthlete(int athleteId);
     WeeklyGoal? GetWeeklyGoal(int athleteId, int trainingTypeId);

@@ -129,11 +129,6 @@ public class MongoWorkoutRepository : IWorkoutRepository
     {
         workout.Id = GetNextId("workouts");
 
-        foreach (var exercise in workout.Exercises)
-        {
-            exercise.Id = GetNextId("exercises");
-        }
-
         _workouts.InsertOne(workout);
     }
 
@@ -156,7 +151,6 @@ public class MongoWorkoutRepository : IWorkoutRepository
 
     public void AddExercise(int workoutId, Exercise exercise)
     {
-        exercise.Id = GetNextId("exercises");
 
         // Övningen läggs direkt i träningspassets lista
         // utan att hela dokumentet behöver ersättas.
@@ -175,11 +169,7 @@ public class MongoWorkoutRepository : IWorkoutRepository
 
     // Veckomål
 
-    public List<WeeklyGoal> GetAllWeeklyGoals()
-    {
-        return _weeklyGoals.Find(g => true).ToList();
-    }
-
+  
     public WeeklyGoal? GetWeeklyGoal(
         int athleteId, int trainingTypeId)
     {
