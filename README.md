@@ -222,7 +222,6 @@ classDiagram
 
     class Exercise {
         +decimal MaxWeight$
-        +int Id
         +string Name
         +int Sets
         +int Reps
@@ -389,7 +388,6 @@ Nackdelen är att vi behöver egen kod för ID-generering och en extra collectio
 
 | Entitet | Fält | Beslut | Motivering |
 |---|---|---|---|
-| Exercise | Id | Behålls | Identifierar övningen. |
 | Exercise | Name | Behålls | Anger vilken övning som utförts. |
 | Exercise | Sets | Behålls | Behövs för registrering och statistik. |
 | Exercise | Reps | Behålls | Anger antal repetitioner. |
