@@ -131,7 +131,7 @@ Inga nya avvikelser upptäcktes under sluttestningen.
 
 Datum: 2026-12-10–2026-12-11.
 
-T32–T43 genomfördes manuellt av David på Emmas dator med MongoDB. Samtliga dokumenterade kontroller gav förväntat resultat. Overflow testades även i en separat testdatabas. Antalet databasanrop mättes inte separat. Emmas 179 kontroller avser hennes tidigare version och har inte körts om i sin helhet efter Davids ändringar.
+T32–T43 genomfördes manuellt av David på hans egen dator med MongoDB. Samtliga dokumenterade kontroller gav förväntat resultat. Overflow testades även i en separat testdatabas. Antalet databasanrop mättes inte separat. Emmas 179 kontroller avser hennes tidigare version och har inte körts om i sin helhet efter Davids ändringar.
 
 ## Kompletteringar efter lärarens andra kodgranskning
 
