@@ -43,7 +43,8 @@ public class Menu
 
             if (_statusText is not null)
             {
-                Console.WriteLine(_statusText());
+                // Statustexten kan göra databasuppslag och behöver därför samma felhantering som menyvalen.
+                RunSafely(() => Console.WriteLine(_statusText()));
             }
 
             string choice = ConsoleInput.ReadText("Val");
