@@ -207,10 +207,6 @@ public class MongoWorkoutRepository : IWorkoutRepository
 
     // Målmeddelanden
 
-    public List<GoalNotification> GetAllGoalNotifications()
-    {
-        return _goalNotifications.Find(n => true).ToList();
-    }
 
     public void AddGoalNotification(GoalNotification notification)
     {

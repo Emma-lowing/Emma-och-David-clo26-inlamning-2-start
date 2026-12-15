@@ -37,7 +37,6 @@ public interface IWorkoutRepository
     void DeleteWeeklyGoal(int id);
 
     // Goal notifications
-    List<GoalNotification> GetAllGoalNotifications();
     bool HasGoalNotification(
         int weeklyGoalId, int year, int week, int threshold);
     void AddGoalNotification(GoalNotification notification);

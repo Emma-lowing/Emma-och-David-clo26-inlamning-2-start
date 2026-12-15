@@ -1,3 +1,4 @@
+
 using Traningsbok.Models;
 using System.Globalization;
 using Traningsbok.Extensions;
@@ -35,9 +36,8 @@ public class GoalNotifier : IGoalNotifier
         int year = ISOWeek.GetYear(workout.Date.ToDateTime(TimeOnly.MinValue));
         int week = ISOWeek.GetWeekOfYear(workout.Date.ToDateTime(TimeOnly.MinValue));
 
-        long totalMinutes = _repository.GetWorkoutsByWeek(workout.AthleteId, start, end)
-          .Where(w => w.TrainingTypeId == workout.TrainingTypeId)
-          .Sum(w => (long)w.TimeInMinutes);
+        long totalMinutes = _repository.GetWorkoutsByWeek(workout.AthleteId, start, end, workout.TrainingTypeId)
+            .Sum(w => (long)w.TimeInMinutes);
 
         double percentage = (double)totalMinutes / goal.TargetMinutes * 100;
 
@@ -53,11 +53,7 @@ public class GoalNotifier : IGoalNotifier
             return messages;
         }
 
-        bool alreadyNotified = _repository.GetAllGoalNotifications()
-            .Any(n => n.WeeklyGoalId == goal.Id
-                && n.Year == year
-                && n.Week == week
-                && n.ThresholdPercentage >= threshold);
+        bool alreadyNotified = _repository.HasGoalNotification(goal.Id, year, week, threshold);
 
         if (alreadyNotified)
         {
