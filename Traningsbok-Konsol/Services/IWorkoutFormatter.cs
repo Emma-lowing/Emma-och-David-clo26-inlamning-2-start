@@ -9,5 +9,5 @@ public interface IWorkoutFormatter
     string FormatWeight(decimal weight);
 
     /// <summary>Till exempel "1 h 05 min", eller "45 min" under en timme.</summary>
-    string FormatDuration(int minutes);
+    string FormatDuration(long minutes);
 }

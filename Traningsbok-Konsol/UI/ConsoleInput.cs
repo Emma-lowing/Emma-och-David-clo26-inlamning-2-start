@@ -69,17 +69,19 @@ public static class ConsoleInput
         }
     }
 
-    public static decimal ReadDecimal(string prompt, decimal min = decimal.MinValue)
+    public static decimal ReadDecimal(string prompt, decimal min = decimal.MinValue, decimal max = decimal.MaxValue)
     {
         while (true)
         {
             // Både "2,5" och "2.5" godkänns.
             string text = ReadText(prompt).Replace('.', ',');
-            if (decimal.TryParse(text, NumberStyles.Number, Swedish, out decimal value) && value >= min)
+
+            if (decimal.TryParse(text, NumberStyles.Number, Swedish, out decimal value) && value >= min && value <= max)
             {
                 return value;
             }
-            WriteWarning("Skriv ett tal, till exempel 2,5.");
+
+            WriteWarning($"Skriv ett tal mellan {min} och {max}.");
         }
     }
 

@@ -9,5 +9,5 @@ public class WorkoutFormatter : IWorkoutFormatter
 {
     public string FormatWeight(decimal weight) => weight.ToWeightText();
 
-    public string FormatDuration(int minutes) => minutes.ToTrainingTime();
+    public string FormatDuration(long minutes) => minutes.ToTrainingTime();
 }

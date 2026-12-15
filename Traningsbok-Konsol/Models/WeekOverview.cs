@@ -9,7 +9,7 @@ public class WeekOverview
     public int Year { get; set; }
     public int Week { get; set; }
     public int WorkoutCount { get; set; }
-    public int TotalMinutes { get; set; }
+    public long TotalMinutes { get; set; }
     public List<TrainingTypeMinutes> MinutesPerType { get; set; } = new();
 }
 
@@ -19,7 +19,7 @@ public class WeekOverview
 public class TrainingTypeMinutes
 {
     public string TrainingTypeName { get; set; } = "";
-    public int Minutes { get; set; }
+    public long Minutes { get; set; }
     public int? GoalMinutes { get; set; }
 
     public double? GoalPercentage => GoalMinutes > 0

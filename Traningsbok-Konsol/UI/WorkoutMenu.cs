@@ -47,9 +47,11 @@ public class WorkoutMenu
         foreach (Workout workout in workouts)
         {
             string typeName = GetTrainingTypeName(workout.TrainingTypeId);
+            string exerciseText = workout.Exercises.Count == 1 ? "övning" : "övningar";
 
-            Console.WriteLine($"{workout.Id}. {workout.Date:yyyy-MM-dd} {typeName} ({workout.Exercises.Count} övningar)");
+            Console.WriteLine($"{workout.Id}. {workout.Date:yyyy-MM-dd} {typeName} ({workout.Exercises.Count} {exerciseText})");
         }
+
     }
 
     public void AddWorkout()
@@ -73,7 +75,7 @@ public class WorkoutMenu
             AthleteId = athleteId,
             TrainingTypeId = typeId,
             Date = ConsoleInput.ReadDate("Datum"),
-            TimeInMinutes = ConsoleInput.ReadInt("Längd i minuter", min: 1),
+            TimeInMinutes = ConsoleInput.ReadInt("Längd i minuter", min: 1, max: Workout.MaxMinutes),
             Note = ConsoleInput.ReadText("Anteckning (valfritt)")
         };
 
@@ -99,7 +101,7 @@ public class WorkoutMenu
             Name = ConsoleInput.ReadRequiredText("Övning"),
             Sets = ConsoleInput.ReadInt("Antal set", min: 1, max: 100),
             Reps = ConsoleInput.ReadInt("Antal reps", min: 1, max: 1000),
-            Weight = ConsoleInput.ReadDecimal("Vikt i kg", min: 0),
+            Weight = ConsoleInput.ReadDecimal("Vikt i kg", min: 0, max: Exercise.MaxWeight),
         };
 
         _repository.AddExercise(workout.Id, exercise);
@@ -126,7 +128,7 @@ public class WorkoutMenu
 
         if (athlete is not null)
         {
-            Console.WriteLine($"Utövare: {athlete.FirstName} {athlete.LastName}");
+            Console.WriteLine($"Utövare: {athlete.GetFullName()}");
         }
 
         Console.WriteLine($"Längd: {_formatter.FormatDuration(workout.TimeInMinutes)}");
@@ -176,7 +178,7 @@ public class WorkoutMenu
     {
         foreach (Athlete athlete in _repository.GetAllAthletes())
         {
-            Console.WriteLine($"{athlete.Id}. {athlete.FirstName} {athlete.LastName}");
+            Console.WriteLine($"{athlete.Id}. {athlete.GetFullName()}");
         }
     }
 

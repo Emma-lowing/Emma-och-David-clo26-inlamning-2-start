@@ -6,6 +6,7 @@ namespace Traningsbok.Models;
 /// </summary>
 public class Workout
 {
+    public const int MaxMinutes = 24 * 60;
     public int Id { get; set; }
     public DateOnly Date { get; set; }
     public int TrainingTypeId { get; set; }
