@@ -474,7 +474,7 @@ En nackdel är att mönstret innebär fler klasser och mer kod än om databasanr
 
 Efter kodgranskningen har repositoryt kompletterats med riktade metoder för hämtning av träningspass och veckomål samt kontroll av tidigare målmeddelanden. Dessa metoder gör det möjligt att låta databasen filtrera informationen i stället för att först hämta alla dokument och sedan filtrera dem i applikationen.
 
-StatisticsService använder GetWorkoutsByWeek, GetWorkoutsByAthlete och GetWeeklyGoalsByAthlete. GoalNotifier använder GetWorkoutsByWeek vid summering av träningstid. Veckomålen för utövaren hämtas en gång i veckoöversikten i stället för en gång per träningstyp.
+StatisticsService använder GetWorkoutsByWeek, GetWorkoutsByAthlete och GetWeeklyGoalsByAthlete. GoalNotifier använder GetWorkoutsByWeek med filtrering efter utövare, vecka och träningstyp direkt i databasen. HasGoalNotification används för att kontrollera om ett målmeddelande redan har visats, utan att hämta samtliga sparade målmeddelanden. Veckomålen för utövaren hämtas en gång i veckoöversikten i stället för en gång per träningstyp.
 
 ### Factory
 
@@ -699,11 +699,13 @@ David genomförde manuella kompletteringstester den 10–11 december 2026:
 
 Summering av träningstid använder long i StatisticsService och GoalNotifier. Resultatmodeller och tidsformatering har anpassats till long. Gränsvärdena för passlängd och vikt är valda av gruppen för att begränsa orimlig inmatning.
 
-Davids tester redovisas separat från Emmas 179 kontroller, som inte har körts om i sin helhet efter Davids ändringar. Antalet databasanrop har inte mätts separat.
+Efter lärarens andra kodgranskning genomförde Emma och David gemensamt de återstående obligatoriska kompletteringarna på Emmas dator. Projektet byggdes utan fel och kompletterande manuella tester genomfördes mot MongoDB. Story 3 testades med omstart för att säkerställa att målmeddelandet vid 81 procent inte upprepas.
+
+De kompletterande testerna dokumenteras som T44–T48 i codereview-log.md. Tidigare testresultat avser respektive tidigare version och har inte körts om i sin helhet.
 
 ## Granskning
 
-Lärarens kodgranskning har genomförts och åtgärderna dokumenteras i codereview-log.md. Granskning från en annan grupp är ännu inte verifierad.
+Lärarens båda kodgranskningar har genomförts och åtgärderna dokumenteras i codereview-log.md. Läraren har bekräftat att hans kodgranskning räknas som peer review. Samtliga obligatoriska kompletteringar efter den andra kodgranskningen har genomförts och testats.
 
 - Granskningsnotis: [GRANSKNINGSNOTIS.md](GRANSKNINGSNOTIS.md)
 - Testlogg: [peer_review_log.md](peer_review_log.md)
@@ -732,6 +734,7 @@ arbetsfördelning, implementation, granskning och testning.
 | ChatGPT | Analys av lärarens kodgranskning, kodförslag och dokumentation | R1, R4, R5, R6, R7, R8, R10, R11, R12 och R13 samt codereview-log.md och README.md | AI tog fram kodförslag, förklaringar och dokumentation. Emma diskuterade alternativa lösningar, tog ställning till förslagen, integrerade kodändringarna och gick igenom dokumentationen. |
 | OpenAI Codex | Testning efter kodgranskningen | Emmas åtgärdade granskningsärenden | Codex genomförde automatiserade och isolerade tester samt tester mot MongoDB. Emma gick igenom testresultaten och bedömde kvarstående begränsningar. |
 | ChatGPT | Kodförslag, felsökning, testvägledning och dokumentation efter lärarens granskning | Davids delar av R2, R3, R6, R9 och R13 samt grupp- och granskningsdokumentationen | David har integrerat kodförslagen, byggt projektet och genomfört manuella tester. AI har även tagit fram uppdaterade dokumenttexter som David lagt in i projektet. |
+| ChatGPT | Kodförslag, felsökning, testvägledning och dokumentation efter lärarens andra kodgranskning | R14–R18, kompletterande tester och projektdokumentation | Emma och David har gemensamt genomfört kompletteringarna på Emmas dator, granskat kodförslagen, byggt projektet och testat funktionaliteten. AI har även använts som stöd vid uppdatering av dokumentationen. |
 
 AI har fungerat som ett stöd i utvecklings- och lärandeprocessen,
 bland annat genom att förklara tekniska koncept, diskutera
