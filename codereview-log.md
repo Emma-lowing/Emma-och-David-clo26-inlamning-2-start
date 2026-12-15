@@ -8,7 +8,7 @@
 | Datum | Granskare | Granskad grupp | Beslut | Godkänd av gruppen (datum) |
 |-------|-----------|----------------|--------|----------------------------|
 | 2026-12-08 | MM | Demma (Emma och David) | Ändring begärd: R1 och R2 | 2026-12-10 |
-| 2026-12-15 | MM | Demma (Emma och David) | Ytterligare kompletteringar enligt R14–R18 | Invaktar gemensam bekräftelse |
+| 2026-12-15 | MM | Demma (Emma och David) | Ytterligare kompletteringar enligt R14–R18 | 2026-12-15 |
 
 ## Ärenden
 
@@ -34,6 +34,8 @@ Ett ärende per fynd: `R1`, `R2`, och så vidare. Fortsätt numreringen vid näs
 | R16 | 2026-12-15 | kodkvalitet | MM | Läs `FormattingExtensions.cs`. | Inga oanvända överlagringar. | `ToTrainingTime(this int minutes)` används inte längre efter övergången till long. | löst | Emma och David har tagit bort överlagringen för int. Överlagringen för long och viktformateringen behålls. | Emma och David, bygge |
 | R17 | 2026-12-15 | kodkvalitet | MM | Kontrollera ZIP-filerna i repots rot och projektmapp. | Inga onödiga arkiv med byggfiler eller lokala användarsökvägar i repot. | Två ZIP-filer finns i repot. | löst | Emma och David har tagit bort båda ZIP-filerna med git rm och lagt till `*.zip` i `.gitignore`. Ändringarna har pushats till main. Tidigare Git-historik har inte skrivits om. | Emma och David, kontroll av Git-ändringar och GitHub |
 | R18 | 2026-12-15 | kodkvalitet | MM | Uppföljning av R6: läs `GoalNotifier.CheckGoals`. | Databasen filtrerar även träningstyp och kontrollerar tidigare målmeddelanden. | Träningstypen filtreras i minnet och samtliga sparade målmeddelanden hämtas. | löst | Emma och David har skickat med `workout.TrainingTypeId` till `GetWorkoutsByWeek` och tagit bort efterföljande Where. Kontrollen av tidigare målmeddelanden använder nu `HasGoalNotification`. Den oanvända metoden `GetAllGoalNotifications` har tagits bort från interfacet och repository. | Emma och David, bygge och manuell testning av Story 3 med omstart |
+| R19 | 2026-12-15 | bugg | AI-granskning | Stoppa MongoDB medan programmet körs och uppdatera huvudmenyn. | Ett begripligt svenskt felmeddelande visas utan att programmet kraschar. | Statustexten kunde göra databasuppslag utanför menyernas felhantering. | löst | Statustexten i Menu.cs körs nu genom RunSafely, vilket återanvänder befintlig felhantering enligt DRY. | Emma, bygge och manuell testning mot MongoDB |
+| R20 | 2026-12-15 | kodkvalitet | AI-granskning | Läs kommentarerna i IWorkoutRepository.cs. | Kommentarer skrivs på svenska enligt uppgiftens krav. | Fem kommentarer var skrivna på engelska. | löst | Kommentarerna har översatts till svenska. Klassnamn, metodnamn och funktionalitet är oförändrade. | Emma, kodkontroll och bygge |
 
 **Typer:** bugg (fel enligt kraven), quirk (fungerar men oväntat), krångel (verktyg, miljö, databas), dokument (README, UML, logg), kodkvalitet (SRP, DRY, namn, kommentarer).
 **Status:** öppen, löst, accepterat (skriv varför).
@@ -92,6 +94,10 @@ Miljö vid tidigare testning: .NET 10 SDK, MongoDB 8.0 i Docker (tom databas, ov
 | T46 | 2026-12-15 | Emma och David | R16: Bygge efter borttagning av ToTrainingTime för int. | Projektet byggs utan fel. | OK |
 | T47 | 2026-12-15 | Emma och David | R18: Bygge efter ändringar i GoalNotifier och borttagning av GetAllGoalNotifications från interface och repository. | Projektet byggs utan fel. | OK |
 | T48 | 2026-12-15 | Emma och David | R18: Story 3 med veckomål 100 minuter under vecka 51. Registrera 75 minuter, sedan 6 minuter. Starta om programmet och registrera ytterligare 5 minuter. | Inget meddelande vid 75 %, meddelande vid 81 % och inget upprepat meddelande vid 86 % efter omstart. | OK |
+| T49 | 2026-12-15 | Emma | R19: Bygge efter ändrad felhantering i Menu.cs. | Projektet byggs utan fel. | OK |
+| T50 | 2026-12-15 | Emma | R19: Stoppa MongoDB-containern medan programmet körs med en aktiv utövare. Skriv 99 för att uppdatera menyn. | Ett begripligt svenskt felmeddelande visas och programmet fortsätter att köras. | OK |
+| T51 | 2026-12-15 | Emma | R19: Avsluta programmet med 0 efter databasavbrottet. Starta MongoDB igen, starta programmet, välj utövare och visa träningspass. | Kontrollerad avslutning och fungerande databasanslutning efter omstart. Befintliga pass finns kvar. | OK |
+| T52 | 2026-12-15 | Emma | R20: Bygge efter översättning av kommentarerna i IWorkoutRepository.cs. | Projektet byggs utan fel. | OK |
 
 ## Sammanfattning av Emmas testning efter kodgranskningen
 
@@ -173,3 +179,5 @@ Story 3 testades med omstart för att verifiera att målmeddelandet vid 81 proce
 ### AI-stöd
 
 ChatGPT har använts för vägledning vid kodändringar, felsökning, testplanering och formulering av dokumentationen. Emma och David har tillsammans genomfört de avslutande kompletteringarna på Emmas dator. Ändringarna har byggts, testats och pushats till GitHub.
+
+
