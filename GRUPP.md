@@ -28,6 +28,21 @@ Båda ansvarar gemensamt för datamodellen, UML-diagrammet, arkitekturen, val av
 
 Ansvarsområdena beskriver huvudsakliga bidrag. Gemensamma filer har samordnats mellan båda medlemmarna.
 
+### Gemensamt arbete efter andra kodgranskningen
+
+Den 15 december 2026 genomförde Emma och David tillsammans de återstående obligatoriska kompletteringarna efter lärarens andra kodgranskning. Arbetet genomfördes på Emmas dator och omfattade:
+
+- Borttagning av oanvända repositorymetoder och modellfält.
+- Optimering av GoalNotifier och databasfrågor.
+- Borttagning av oanvänd kod och ZIP-filer.
+- Uppdatering av .gitignore.
+- Kompletterande byggen och manuella tester mot MongoDB.
+- Uppdatering av UML-diagram, fältmotiveringar och projektdokumentation.
+
+Ändringarna har committats och pushats från Emmas dator. Granskningsärendena R14–R18 och testresultaten T44–T48 dokumenteras i codereview-log.md.
+
+Tidigare individuellt arbete och individuell testning har genomförts på respektive gruppmedlems egen dator.
+
 ## Kanban
 
 - **Verktyg:** Trello
