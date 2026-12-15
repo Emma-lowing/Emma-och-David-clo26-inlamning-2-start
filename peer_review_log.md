@@ -4,14 +4,18 @@
 
 | Fält | Värde |
 |------|-------|
-| Granskad grupp (ni) | Emma och David |
-| Granskare (grupp, personer) | Ingen annan grupp bekräftad |
-| Datum för granskningen | Ej verifierat |
-| Granskaren har bjudits in som medarbetare | Ej verifierat |
-| Granskningen klar och godkänd av den granskade gruppen | Ej verifierat |
+| Granskad grupp (ni) | Demma (Emma och David) |
+| Granskare (grupp, personer) | Marcus Ackre Medina (lärare) |
+| Datum för granskningen | 2026-12-08 och 2026-12-15 |
+| Granskaren har bjudits in som medarbetare | GitHub-behörighet ej verifierad i denna kontroll |
+| Granskningen klar och godkänd av den granskade gruppen | Ja. Emma och David har godkänt granskningen. Samtliga obligatoriska kompletteringar efter lärarens båda kodgranskningar har genomförts och testats. |
 
-**Regel:** En annan grupp måste granska det slutliga resultatet. Två grupper får inte granska varandra.
+Läraren har uttryckligen bekräftat att hans kodgranskning räknas som peer review. Detta ersätter kravet på granskning av en annan grupp.
+
+Lärarens granskningsärenden, åtgärder och kompletterande tester dokumenteras i codereview.md och codereview-log.md.
+
 ---
+
 
 ## Ärenden
 
@@ -192,6 +196,7 @@
 ---
 
 ## Genomförda funktionstester
+Nedanstående funktionstester genomfördes under projektets tidigare utvecklings- och testomgångar. Resultaten avser de versioner som testades vid respektive tillfälle. Kompletterande tester efter lärarens kodgranskningar dokumenteras i codereview-log.md.
 
 | Test | Resultat | Testad av |
 |------|----------|-----------|
@@ -299,7 +304,7 @@ Build kördes också på commit 4aff7e1 med resultatet **0 fel och 0 varningar**
 - Den breda funktionskontrollen genomfördes på d90320e. Efter ändringarna i Program.cs och MongoWorkoutRepository kördes de sju riktade kontrollerna på 4aff7e1.
 - Docker var inte åtkomligt i Codex testmiljö. Därför användes en separat lokal MongoDB-process.
 - Gruppens gemensamma kodgenomgång redovisas nedan. En kodgenomgång är inte samma sak som en gemensam manuell sluttestning.
-- Marcus har genomfört en separat lärargranskning. Ingen granskning av en annan grupp har bekräftats. AI-kontrollen ersätter inte en sådan granskning.
+- Marcus har genomfört två lärargranskningar och uttryckligen bekräftat att hans kodgranskning räknas som peer review. Gruppens egna tester och AI-kontroller kompletterar lärarens granskning men ersätter den inte.
 
 ---
 
@@ -332,7 +337,8 @@ Emma genomförde 179 godkända kontroller av sina ändringar den 10 december. Da
 | R9 | Gemensam namnformatering med GetFullName(). Namn med och utan efternamn kontrollerades. | Godkänt |
 | R13 | Korrekt singular och plural för 0–3 övningar samt uppdaterad Kanban-status i GRUPP.md. | Godkänt |
 
-Antalet databasanrop har inte mätts separat. Emmas 179 kontroller har inte körts om i sin helhet efter Davids ändringar. Lärargranskningen och gruppens egna tester redovisas separat från eventuell granskning av en annan grupp.
+Antalet databasanrop har inte mätts separat. Emmas 179 kontroller har inte körts om i sin helhet efter Davids ändringar. Lärargranskningen och gruppens egna tester redovisas separat. Läraren har bekräftat att hans kodgranskning räknas som peer review.
+
 
 ---
 
@@ -343,7 +349,8 @@ Antalet databasanrop har inte mätts separat. Emmas 179 kontroller har inte kör
 - Antal öppna: 0
 - Antal accepterade: 0
 
-Sammanfattningen gäller de registrerade ärendena P1–P12. Lärarens granskning genomfördes den 8 december 2026 och redovisas separat i codereview.md och codereview-log.md. Granskning av en annan grupp är fortfarande inte bekräftad.
+Sammanfattningen gäller de registrerade ärendena P1–P12. Lärarens två kodgranskningar genomfördes den 8 och 15 december 2026 och redovisas separat i codereview.md och codereview-log.md. Läraren har bekräftat att hans kodgranskning räknas som peer review. Samtliga obligatoriska kompletteringar efter lärarens andra kodgranskning har genomförts och testats. Slutlig bedömning av den nya inlämningen återstår.
+
 
 ### Vad tog tid och vad skulle vi göra annorlunda nästa gång?
 
