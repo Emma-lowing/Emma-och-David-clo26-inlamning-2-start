@@ -1,4 +1,3 @@
-
 # Codereview-logg
 
 > Granskaren skriver in vad hen hittar. Gruppen skriver in hur varje sak lösts och vem som kontrollerade det.
@@ -8,7 +7,8 @@
 
 | Datum | Granskare | Granskad grupp | Beslut | Godkänd av gruppen (datum) |
 |-------|-----------|----------------|--------|----------------------------|
-| 2026-12-08 | MM | Demma (Emma och David) | Ändring begärd: R1 och R2 |2026-12-10 |
+| 2026-12-08 | MM | Demma (Emma och David) | Ändring begärd: R1 och R2 | 2026-12-10 |
+| 2026-12-15 | MM | Demma (Emma och David) | Ytterligare kompletteringar enligt R14–R18 | Invaktar gemensam bekräftelse |
 
 ## Ärenden
 
@@ -21,7 +21,7 @@ Ett ärende per fynd: `R1`, `R2`, och så vidare. Fortsätt numreringen vid näs
 | R3 | 2026-12-08 | quirk | MM | 1. Lägg till en övning. 2. Skriv vikten `99999999999999999999999`. | Vikten nekas, som set och reps | Övningen sparas och visas som `99999999999999999999999,0 kg` | löst | Exercise.MaxWeight har införts med en maxgräns på 1000 kg. ConsoleInput.ReadDecimal har utökats med en maximigräns. WorkoutMenu använder gränsen vid registrering av övningar. Ogiltiga värden nekas medan giltiga decimalvärden och gränsvärden accepteras. | David, manuellt mot MongoDB |
 | R4 | 2026-12-08 | kodkvalitet | MM | Läst i `UI/Menu.cs` rad 72-75 (ej kört separat, men syns i R2) | Användaren får ett meddelande hen kan förstå | `Något gick fel: <originaltext från undantaget>` | löst | Den generella undantagshanteringen i `Menu` visar nu ett begripligt svenskt felmeddelande i stället för undantagets tekniska originaltext. Specifika användarrelaterade felmeddelanden från `ArgumentException` behålls. `EndOfStreamException` skickas vidare enligt R1. Separat teknisk loggning har inte införts för att hålla lösningen enkel. | Emma, AI-stödd testning |
 | R5 | 2026-12-08 | kodkvalitet | MM | Läst i `Program.cs` rad 5 och 58 | `Program.cs` känner inte till vilken databas som används | `MongoException` fångas direkt i `Program.cs` | löst | Databasspecifik felhantering har flyttats till `RepositoryFactory`. Relevanta undantag omvandlas till `InvalidOperationException` med begripliga svenska meddelanden och originalundantaget som `InnerException`. `Program.cs` behöver inte längre importera MongoDB.Driver eller känna till MongoDB:s undantagstyper. Ingen ny undantagsklass infördes enligt KISS. Ett felaktigt anslutningsformat kan ge det allmänna databasmeddelandet i stället för det mer specifika formatmeddelandet. Detta accepteras eftersom programmet fortfarande avslutas kontrollerat utan att visa teknisk undantagstext i det testade fallet. | Emma, AI-stödd testning mot MongoDB och isolerade tester |
-| R6 | 2026-12-08 | kodkvalitet | MM | Läst i `GoalNotifier.cs` rad 38, `StatisticsService.cs` rad 35, 51 och 70, `TrainingTypeService.cs` rad 68 (ej kört, ingen stor datamängd) | Databasen gör urvalet | Alla pass hämtas och filtreras i minnet. En fråga per träningstyp i veckoöversikten | löst | Emma har lagt till sex riktade metoder i `IWorkoutRepository` och implementerat dem i `MongoWorkoutRepository`. Metoderna möjliggör filtrering av pass efter utövare, träningstyp och vecka, hämtning av veckomål efter utövare eller träningstyp samt kontroll av tidigare målmeddelanden. Filtreringen utförs i databasen. `TrainingTypeService` använder nu de riktade metoderna vid borttagning av träningstyper. David har anpassat StatisticsService och GoalNotifier så att GetWorkoutsByWeek och GetWorkoutsByAthlete används i stället för att hämta samtliga träningspass. Veckoöversikt, övningsstatistik och målmeddelanden har testats med godkänt resultat. Veckomålen hämtas en gång per utövare genom `GetWeeklyGoalsByAthlete` i stället för ett separat databasanrop per träningstyp. | Emma, AI-stödd testning mot MongoDB. David, manuell testning av statistik och målmeddelanden. |
+| R6 | 2026-12-08 | kodkvalitet | MM | Läst i `GoalNotifier.cs` rad 38, `StatisticsService.cs` rad 35, 51 och 70, `TrainingTypeService.cs` rad 68 (ej kört, ingen stor datamängd) | Databasen gör urvalet | Alla pass hämtas och filtreras i minnet. En fråga per träningstyp i veckoöversikten | löst | Emma har lagt till sex riktade metoder i `IWorkoutRepository` och implementerat dem i `MongoWorkoutRepository`. Metoderna möjliggör filtrering av pass efter utövare, träningstyp och vecka, hämtning av veckomål efter utövare eller träningstyp samt kontroll av tidigare målmeddelanden. Filtreringen utförs i databasen. `TrainingTypeService` använder nu de riktade metoderna vid borttagning av träningstyper. David har anpassat StatisticsService och GoalNotifier så att GetWorkoutsByWeek och GetWorkoutsByAthlete används i stället för att hämta samtliga träningspass. Veckoöversikt, övningsstatistik och målmeddelanden har testats med godkänt resultat. Veckomålen hämtas en gång per utövare genom `GetWeeklyGoalsByAthlete` i stället för ett separat databasanrop per träningstyp. Ytterligare kompletteringar av GoalNotifier dokumenteras i R18. | Emma, AI-stödd testning mot MongoDB. David, manuell testning av statistik och målmeddelanden. |
 | R7 | 2026-12-08 | kodkvalitet | MM | Läst i `TrainingTypeService.cs` rad 45-89 och `TrainingTypeMenu.cs` rad 53 (ej kört, felläge ej provat) | Borttagning är allt eller inget, och frågan säger allt som händer | Flera separata skrivningar. Frågan nämner inte att veckomål också tas bort | accepterat | Bekräftelsefrågan informerar nu om att passen flyttas till Övrigt och att tillhörande veckomål och målmeddelanden tas bort. Vi har valt att inte införa databastransaktioner eftersom MongoDB-transaktioner kräver en replica set- eller sharded cluster-konfiguration. Det skulle öka komplexiteten i vår mindre konsolapplikation och dess databasmiljö. Vi accepterar därför risken för delvis genomförd borttagning om ett databasfel uppstår mitt i operationen. Normala borttagningsflöden har testats, men avbrott mitt i operationen har inte testats. | Emma, AI-stödd testning mot MongoDB |
 | R8 | 2026-12-08 | kodkvalitet | MM | Läst: `"Övrigt"` i `TrainingTypeService.cs` rad 60 och i `MongoWorkoutRepository.cs`. `10080` i `TrainingTypeService.cs` rad 94 och `TrainingTypeMenu.cs` rad 75. Max fem utövare i `MongoWorkoutRepository.cs` rad 79 | En regel på ett ställe, i rätt lager | Samma värden på flera ställen. En affärsregel i databaslagret | accepterat | Gemensamma konstanter har införts i modellerna: `TrainingType.OtherName`, `WeeklyGoal.MaxMinutes` och `Athlete.MaxCount`. Berörda klasser använder nu dessa i stället för hårdkodade värden. Maximal veckotid uttrycks som `7 * 24 * 60` för att tydliggöra betydelsen. Kontrollen av maximalt antal utövare ligger fortfarande i repository, men själva gränsvärdet definieras i modellen. Vi har valt att inte skapa en separat utövarservice enbart för denna kontroll, enligt KISS. Vi är medvetna om att detta inte helt löser ansvarsuppdelningen mellan affärslogik och databaslager. Samtidiga registreringar har inte testats och kontrollen är inte atomär. | Emma, AI-stödd testning mot MongoDB |
 | R9 | 2026-12-08 | quirk | MM | 1. Lägg till utövare `Bo` utan efternamn. 2. Lista utövare. | `Bo` | `Bo ` (blanksteg efter), och namnet byggs på tre ställen: `WorkoutMenu.cs` rad 129 och 179, `AthleteSelector.cs` rad 39 | löst | GetFullName() har införts i Athlete och använder Trim() för att undvika överflödiga blanksteg när efternamn saknas. Metoden återanvänds på tre ställen i WorkoutMenu och AthleteSelector enligt DRY. Namnvisningen har testats med och utan efternamn. | David, manuell testning |
@@ -29,13 +29,18 @@ Ett ärende per fynd: `R1`, `R2`, och så vidare. Fortsätt numreringen vid näs
 | R11 | 2026-12-08 | kodkvalitet | MM | Läst i `IWorkoutRepository.cs` (20 metoder, fem sorters data) | Klasser ser bara det de behöver | `GoalNotifier` får tillgång till allt | accepterat | Vi håller med om att mindre, mer specialiserade interface skulle följa Interface Segregation Principle (ISP) bättre. Vi har ändå valt att behålla ett gemensamt repository-interface enligt KISS eftersom applikationen är relativt liten och använder en gemensam databasimplementation. En uppdelning skulle innebära fler interface och mer omfattande förändringar av befintlig kod. Vi är medvetna om att klasserna får tillgång till fler metoder än de behöver och att testdubblar blir mer omfattande. Efter R6 innehåller interfacet dessutom sex nya riktade metoder. Vid fortsatt utveckling av en större applikation skulle en uppdelning vara lämplig. | Emma, bedömning av arkitektur och kodkvalitet |
 | R12 | 2026-12-08 | quirk | MM | 1. Sätt `DB_CONNECTION` till en port där ingen databas lyssnar. 2. Starta programmet. | En text som säger att programmet försöker ansluta | Tomt i cirka 30 sekunder, sedan rätt felmeddelande | löst | `Program.cs` skriver nu ut "Ansluter till databasen..." innan `factory.Create` anropas. Användaren får därmed direkt återkoppling även om anslutningen tar tid eller misslyckas. Tidigare felhantering behålls. | Emma, AI-stödd testning mot MongoDB |
 | R13 | 2026-12-08 | dokument | MM | 1. Skriv bokstäver vid "Längd i minuter". 2. Lista ett pass med en övning. 3. Läs `GRUPP.md` rad 56. | Begripligt meddelande, `1 övning` och inga kvarlämnade instruktioner | `Skriv ett heltal mellan 1 och 2147483647.`, `(1 övningar)` och en instruktion ("Antalen ska uppdateras …") i `GRUPP.md` | löst | Emma har ändrat `ConsoleInput.ReadInt` så att felmeddelandet anpassas efter om metoden har en minimigräns, maximigräns, båda gränserna eller inga uttryckliga gränser. Valideringslogiken är oförändrad. David har infört en villkorsoperator i `WorkoutMenu` som visar rätt singular och plural. Detta har testats med 0, 1, 2 och 3 övningar. Kanban-statusen i `GRUPP.md` har verifierats mot Trello den 11 december 2026 och instruktionstexten har tagits bort. | Emma, AI-stödd testning. David, manuell testning och kontroll av Trello. |
+| R14 | 2026-12-15 | kodkvalitet | MM | Läs `IWorkoutRepository` och `MongoWorkoutRepository`. | Endast metoder som används finns kvar. | `GetAllWeeklyGoals` används inte längre. | löst | Emma och David har tagit bort metoden från både interfacet och repository-implementationen. | Emma och David, bygge |
+| R15 | 2026-12-15 | kodkvalitet | MM | Läs `Exercise.cs` och ID-genereringen i `MongoWorkoutRepository`. | Endast nödvändiga fält lagras. | Övningens Id används inte av någon funktion. | löst | Emma och David har tagit bort `Exercise.Id` och båda tilldelningarna av övningens ID i repository. En ny testdatabas användes eftersom äldre övningsdokument innehåller det tidigare fältet. README:s UML-diagram och fälttabell har uppdaterats. | Emma och David, bygge och manuell testning mot MongoDB |
+| R16 | 2026-12-15 | kodkvalitet | MM | Läs `FormattingExtensions.cs`. | Inga oanvända överlagringar. | `ToTrainingTime(this int minutes)` används inte längre efter övergången till long. | löst | Emma och David har tagit bort överlagringen för int. Överlagringen för long och viktformateringen behålls. | Emma och David, bygge |
+| R17 | 2026-12-15 | kodkvalitet | MM | Kontrollera ZIP-filerna i repots rot och projektmapp. | Inga onödiga arkiv med byggfiler eller lokala användarsökvägar i repot. | Två ZIP-filer finns i repot. | löst | Emma och David har tagit bort båda ZIP-filerna med git rm och lagt till `*.zip` i `.gitignore`. Ändringarna har pushats till main. Tidigare Git-historik har inte skrivits om. | Emma och David, kontroll av Git-ändringar och GitHub |
+| R18 | 2026-12-15 | kodkvalitet | MM | Uppföljning av R6: läs `GoalNotifier.CheckGoals`. | Databasen filtrerar även träningstyp och kontrollerar tidigare målmeddelanden. | Träningstypen filtreras i minnet och samtliga sparade målmeddelanden hämtas. | löst | Emma och David har skickat med `workout.TrainingTypeId` till `GetWorkoutsByWeek` och tagit bort efterföljande Where. Kontrollen av tidigare målmeddelanden använder nu `HasGoalNotification`. Den oanvända metoden `GetAllGoalNotifications` har tagits bort från interfacet och repository. | Emma och David, bygge och manuell testning av Story 3 med omstart |
 
 **Typer:** bugg (fel enligt kraven), quirk (fungerar men oväntat), krångel (verktyg, miljö, databas), dokument (README, UML, logg), kodkvalitet (SRP, DRY, namn, kommentarer).
 **Status:** öppen, löst, accepterat (skriv varför).
 
 ## Tester
 
-Miljö: .NET 10 SDK, MongoDB 8.0 i Docker (tom databas, ovanlig port), connectionstring i user-secrets (borttagen efteråt).
+Miljö vid tidigare testning: .NET 10 SDK, MongoDB 8.0 i Docker (tom databas, ovanlig port), connectionstring i user-secrets (borttagen efteråt).
 
 | ID | Datum | Vem | Vad testades | Förväntat | Resultat |
 |----|-------|-----|--------------|-----------|----------|
@@ -82,6 +87,11 @@ Miljö: .NET 10 SDK, MongoDB 8.0 i Docker (tom databas, ovanlig port), connectio
 | T41 | 2026-12-10 | David | R13: Lista pass med 0, 1, 2 och 3 övningar. | Korrekt singular och plural. | OK |
 | T42 | 2026-12-11 | David | R13: Kontroll av Kanban-status mot Trello. | GRUPP.md överensstämmer med tavlan. | OK |
 | T43 | 2026-12-11 | David | R6: Veckoöversikt med GetWeeklyGoalsByAthlete. | Oförändrad statistik och korrekt visning av veckomål även utan registrerade pass. | OK |
+| T44 | 2026-12-15 | Emma och David | R14 och R15: Bygge efter borttagning av GetAllWeeklyGoals och Exercise.Id samt tillhörande ID-generering. | Projektet byggs utan fel. | OK |
+| T45 | 2026-12-15 | Emma och David | R15: Start mot ny testdatabas, lista träningspass och lägg till Bänkpress med 3 set, 10 reps och 40 kg. | Passen visas och den nya övningen sparas och visas korrekt. | OK |
+| T46 | 2026-12-15 | Emma och David | R16: Bygge efter borttagning av ToTrainingTime för int. | Projektet byggs utan fel. | OK |
+| T47 | 2026-12-15 | Emma och David | R18: Bygge efter ändringar i GoalNotifier och borttagning av GetAllGoalNotifications från interface och repository. | Projektet byggs utan fel. | OK |
+| T48 | 2026-12-15 | Emma och David | R18: Story 3 med veckomål 100 minuter under vecka 51. Registrera 75 minuter, sedan 6 minuter. Starta om programmet och registrera ytterligare 5 minuter. | Inget meddelande vid 75 %, meddelande vid 81 % och inget upprepat meddelande vid 86 % efter omstart. | OK |
 
 ## Sammanfattning av Emmas testning efter kodgranskningen
 
@@ -117,9 +127,49 @@ Samtliga sex testdatabaser raderades efter sluttestningen. Befintlig databas och
 
 Inga nya avvikelser upptäcktes under sluttestningen.
 
-
 ## Sammanfattning av Davids testning efter kodgranskningen
 
 Datum: 2026-12-10–2026-12-11.
 
-T32–T43 genomfördes manuellt med MongoDB. Samtliga dokumenterade kontroller gav förväntat resultat. Overflow testades även i en separat testdatabas. Antalet databasanrop mättes inte separat. Emmas 179 kontroller avser hennes tidigare version och har inte körts om i sin helhet efter Davids ändringar.
+T32–T43 genomfördes manuellt av David på Emmas dator med MongoDB. Samtliga dokumenterade kontroller gav förväntat resultat. Overflow testades även i en separat testdatabas. Antalet databasanrop mättes inte separat. Emmas 179 kontroller avser hennes tidigare version och har inte körts om i sin helhet efter Davids ändringar.
+
+## Kompletteringar efter lärarens andra kodgranskning
+
+Datum: 2026-12-15.
+
+Efter lärarens andra kodgranskning har Emma och David tillsammans genomfört de återstående obligatoriska kompletteringarna på Emmas dator. Arbetet bygger vidare på de ändringar som båda tidigare har genomfört inom sina respektive ansvarsområden. Kodändringarna har verifierats genom lyckade byggen och kompletterande manuella tester mot MongoDB.
+
+### Genomförda ändringar
+
+- Tagit bort den oanvända metoden `GetAllWeeklyGoals` från repository och interface.
+- Tagit bort det oanvända fältet `Exercise.Id` och tillhörande ID-generering i repository.
+- Uppdaterat UML-diagrammet och fältmotiveringarna i README.
+- Använt en ny testdatabas för att undvika konflikter med den tidigare datastrukturen.
+- Tagit bort den oanvända överlagringen `ToTrainingTime(this int minutes)`.
+- Tagit bort båda ZIP-filerna från repot och lagt till `*.zip` i `.gitignore`.
+- Ändrat `GoalNotifier` så att träningspassen filtreras efter träningstyp direkt i databasen.
+- Ersatt hämtning av samtliga målmeddelanden med `HasGoalNotification`.
+- Tagit bort den oanvända metoden `GetAllGoalNotifications` från repository och interface.
+
+Ändringarna har committats och pushats till main.
+
+### Kompletterande testning
+
+Testerna T44–T48 genomfördes gemensamt av Emma och David på Emmas dator med stöd av ChatGPT. Byggena lyckades och de manuella testerna mot MongoDB gav förväntade resultat.
+
+Efter borttagningen av Exercise.Id användes en ny testdatabas eftersom befintliga övningsdokument kan innehålla det tidigare ID-fältet. Ingen migrering av äldre dokument har genomförts.
+
+Story 3 testades med omstart för att verifiera att målmeddelandet vid 81 procent inte upprepas när ytterligare träning registreras efter omstarten.
+
+### Avgränsningar
+
+- Tidigare testresultat avser respektive tidigare version.
+- Samtliga 179 tidigare kontroller har inte körts om efter de senaste ändringarna.
+- Målmeddelandet vid 100 procent har inte testats på nytt i denna kompletterande testomgång.
+- Antalet databasanrop har inte mätts separat.
+- ZIP-filerna har tagits bort från den aktuella versionen av repot, men tidigare Git-historik har inte skrivits om.
+- De frivilliga förbättringsförslagen ingår inte i denna komplettering.
+
+### AI-stöd
+
+ChatGPT har använts för vägledning vid kodändringar, felsökning, testplanering och formulering av dokumentationen. Emma och David har tillsammans genomfört de avslutande kompletteringarna på Emmas dator. Ändringarna har byggts, testats och pushats till GitHub.
